@@ -1,0 +1,45 @@
+# ---------------------------------------------------------------
+# Publica en PRODUCCIÓN solo lo que sale en un Release de GitHub.
+#
+#   main        → Cloudflare publica el DEMO   (main.fronted-his.pages.dev)
+#   produccion  → Cloudflare publica PRODUCCIÓN (fronted-his.pages.dev)
+#
+# Al publicar un Release (ej. v1.1.0), este flujo mueve la rama
+# `produccion` al commit de esa versión y Cloudflare la despliega.
+# Un pre-release NO pasa a producción (sirve para versiones de prueba).
+# Volver atrás: publicar de nuevo un Release anterior o usar
+# "Rollback" en Cloudflare → Despliegues.
+# ---------------------------------------------------------------
+name: Publicar release en producción
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: produccion
+  cancel-in-progress: false
+
+jobs:
+  produccion:
+    if: ${{ !github.event.release.prerelease }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el código de la versión
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name }}
+          fetch-depth: 0
+
+      - name: Mover la rama produccion a esta versión
+        run: |
+          echo "Publicando ${{ github.event.release.tag_name }} ($(git rev-parse --short HEAD)) en produccion"
+          git push --force origin "HEAD:refs/heads/produccion"
+
+      - name: Resumen
+        run: |
+          echo "### ${{ github.event.release.tag_name }} enviado a producción" >> "$GITHUB_STEP_SUMMARY"
+          echo "Cloudflare Pages lo publicará en https://fronted-his.pages.dev en 1-2 minutos." >> "$GITHUB_STEP_SUMMARY"

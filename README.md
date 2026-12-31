@@ -6,6 +6,17 @@ Sirve para validar pantallas y flujos con los usuarios antes de construirlos en 
 
 ---
 
+## En línea
+
+| Ambiente | Dirección | Se actualiza |
+|---|---|---|
+| Producción | https://fronted-his.pages.dev | Al publicar un Release en GitHub |
+| Demo / pruebas | https://main.fronted-his.pages.dev | Con cada cambio en la rama `main` |
+
+Cómo publicar, pasar versiones a producción y volver atrás: [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md). Cambios por versión: [CHANGELOG.md](CHANGELOG.md).
+
+---
+
 ## Cómo ejecutarlo
 
 No necesita instalación. Por la sesión del demo conviene servirlo con un servidor local:
@@ -39,6 +50,9 @@ Luego entrar a <http://127.0.0.1:8000>.
 ├── escritorio.html         Escritorio de módulos (según el rol)
 ├── app.html                Contenedor de módulos: barra superior + sidebar + vista
 ├── portal.html             Portal del paciente «Mi salud»
+├── CHANGELOG.md            Cambios por versión
+├── docs/DESPLIEGUE.md      Publicación en demo y producción (Cloudflare Pages)
+├── .github/workflows/      Automatización: Release → producción
 │
 └── static/
     ├── css/

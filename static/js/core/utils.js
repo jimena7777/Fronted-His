@@ -48,6 +48,13 @@ function modal(title, body, actions = "") {
 }
 function closeModal() { const m = $("#modal"); if (m) m.remove(); }
 
+/* ---------- Ambiente: producción solo en el dominio principal ----------
+   fronted-his.pages.dev        → Producción (rama produccion, sale de un Release)
+   main.fronted-his.pages.dev   → Ambiente de pruebas (rama main)
+   localhost / 127.0.0.1        → Ambiente de pruebas (local) */
+const ES_PRODUCCION = location.hostname === "fronted-his.pages.dev";
+const AMBIENTE = ES_PRODUCCION ? "Producción" : "Ambiente de pruebas";
+
 /* ---------- Sesión (en Django: request.user + middleware) ---------- */
 const Session = {
   get() { try { return JSON.parse(sessionStorage.getItem("his_session")); } catch { return null; } },

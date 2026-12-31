@@ -168,7 +168,7 @@ function sidebar(app, v) {
       ${m.items.map(([l, iv]) => { const c = count(iv); return `<a class="sb-link ${isOn(iv) ? "on" : ""}" title="${l}" href="${iv.startsWith("link:") ? iv.slice(5) : `#${app.key}/${iv}`}">${uiIcon(l, ico(iv), 19)}<span class="sb-txt">${l}</span>${c !== "" ? `<span class="sb-count">${c}</span>` : ""}</a>`; }).join("")}`).join("")}
     </nav>
     <div class="sb-ver">
-      <div class="sb-ver-full"><b>QQ Medical · HIS</b><span>Versión 1.0.0 · compilación 2026.12</span><span>${s.sede || "Sede Central"} · Ambiente de pruebas</span><span>Soporte: interno 120 · soporte@qqmedical.bo</span><span>© 2026 QQ Medical</span></div>
+      <div class="sb-ver-full"><b>QQ Medical · HIS</b><span>Versión 1.0.0 · compilación 2026.12</span><span>${s.sede || "Sede Central"} · ${AMBIENTE}</span><span>Soporte: interno 120 · soporte@qqmedical.bo</span><span>© 2026 QQ Medical</span></div>
       <div class="sb-ver-mini" title="QQ Medical · HIS · Versión 1.0.0">v1.0</div>
     </div>
 `;
