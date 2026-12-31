@@ -1,0 +1,19 @@
+/* =========================================================
+   QQ Medical · HIS — M5 · Historia clínica y M6 · Telemedicina
+   Triaje con signos vitales y videoconsulta.
+   ========================================================= */
+
+/* Video */
+.video{background:#0f172a;border-radius:12px;aspect-ratio:16/9;position:relative;display:grid;place-items:center;color:#94a3b8}
+.video .self{position:absolute;right:14px;bottom:14px;width:26%;aspect-ratio:16/10;background:#334155;border-radius:8px;display:grid;place-items:center;font-size:12px}
+.video .ctrls{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:10px}
+.video .ctrls button{width:42px;height:42px;border-radius:50%;border:0;background:#334155;color:#fff}
+.video .ctrls .end{background:#dc2626}
+
+/* Triaje: signos vitales dentro del formulario */
+.tv-grid{display:grid;grid-template-columns:1fr 260px;gap:16px;align-items:start}
+.tv-fields{margin-top:0 !important}
+.tv-side{border:1.5px solid #d5dde5;border-radius:12px;padding:12px 14px;background:#fff;position:sticky;top:90px}
+.tv-side .alert{margin:0 0 8px;font-size:12.5px}
+.tv-imc{font-weight:700;background:#eef2f1 !important}
+@media (max-width:1300px){.tv-grid{grid-template-columns:1fr}}

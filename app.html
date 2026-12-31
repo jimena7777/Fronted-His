@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Módulo · QQ Medical HIS</title>
+<!-- Django: templates/base.html + {% block content %} de cada vista -->
+<link rel="stylesheet" href="static/css/base.css?v=1.0.0">
+<link rel="stylesheet" href="static/css/components.css?v=1.0.0">
+<link rel="stylesheet" href="static/css/layout.css?v=1.0.0">
+<link rel="stylesheet" href="static/css/views.css?v=1.0.0">
+<link rel="stylesheet" href="static/css/modules/recepcion.css?v=1.0.0">
+<link rel="stylesheet" href="static/css/modules/agenda.css?v=1.0.0">
+<link rel="stylesheet" href="static/css/modules/hce.css?v=1.0.0">
+<link rel="stylesheet" href="static/css/modules/resultados.css?v=1.0.0">
+<link rel="stylesheet" href="static/css/modules/seguridad.css?v=1.0.0">
+</head>
+<body>
+  <header class="topbar" id="topbar"></header>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar"></aside>
+    <div id="view"></div>
+  </div>
+  <script src="static/js/data/his-data.js?v=1.0.0"></script>
+  <script src="static/js/data/his-icons.js?v=1.0.0"></script>
+  <script src="static/js/core/utils.js?v=1.0.0"></script>
+  <script src="static/js/core/layout.js?v=1.0.0"></script>
+  <script src="static/js/core/views.js?v=1.0.0"></script>
+  <script src="static/js/core/router.js?v=1.0.0"></script>
+  <script src="static/js/modules/recepcion.js?v=1.0.0"></script>
+  <script src="static/js/modules/agenda.js?v=1.0.0"></script>
+  <script src="static/js/modules/hce.js?v=1.0.0"></script>
+  <script src="static/js/modules/telemedicina.js?v=1.0.0"></script>
+  <script src="static/js/modules/resultados.js?v=1.0.0"></script>
+  <script src="static/js/modules/caja.js?v=1.0.0"></script>
+  <script src="static/js/modules/reportes.js?v=1.0.0"></script>
+  <script src="static/js/modules/seguridad.js?v=1.0.0"></script>
+  <script>
+    if (localStorage.getItem("his_sb_collapsed")) document.querySelector(".shell").classList.add("collapsed");
+    route();
+    window.addEventListener("hashchange", route);
+  </script>
+</body>
+</html>

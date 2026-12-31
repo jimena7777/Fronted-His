@@ -1,0 +1,260 @@
+/* =========================================================
+   QQ Medical · HIS — M3 · Recepción
+   Pacientes del día, asistente de atención, ticket térmico y pantalla de turnos.
+   ========================================================= */
+
+/* =========================================================
+   M3 RECEPCIÓN · asistente de atención (paciente → ficha → pago → ticket)
+   ========================================================= */
+.wz{max-width:1180px}
+.wz-steps{display:flex;gap:0;list-style:none;margin:0 0 16px;padding:0;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.wz-steps li{flex:1;display:flex;align-items:center;gap:10px;padding:12px 16px;font-size:13.5px;color:var(--muted);font-weight:500;border-right:1px solid var(--line)}
+.wz-steps li:last-child{border-right:0}
+.wz-steps li span{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--gray-bg);color:var(--gray);font-size:12px;font-weight:700;flex:none}
+.wz-steps li.on{color:var(--ink);font-weight:700;background:var(--brand-soft)}
+.wz-steps li.on span{background:var(--brand);color:#fff}
+.wz-steps li.done span{background:var(--ok-bg);color:var(--ok)}
+.wz-h{margin:0 0 12px;font-size:15px}
+.wz-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.wz-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.wz-foot .btn[disabled]{opacity:.5;pointer-events:none}
+.wz-search{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:12px;padding:0 14px;height:52px;background:#fff}
+.wz-search:focus-within{border-color:var(--brand);box-shadow:0 0 0 4px var(--brand-soft)}
+.wz-search svg{color:var(--muted)}
+.wz-search input{flex:1;border:0;outline:0;font-size:16px;background:none;height:100%}
+.wz-res{margin-top:10px;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.wz-res-i{display:flex;align-items:center;gap:12px;padding:11px 14px;background:#fff;border:0;border-top:1px solid var(--line);text-align:left;cursor:pointer;font:inherit}
+.wz-res-i:first-child{border-top:0}
+.wz-res-i:hover{background:var(--brand-soft)}
+.wz-res-n{flex:1;min-width:0}
+.wz-res-n b{display:block;font-size:14px}
+.wz-res-n small{color:var(--muted);font-size:12.5px}
+.av{width:34px;height:34px;border-radius:50%;background:var(--brand-soft);color:var(--brand);font-weight:700;font-size:12px;display:grid;place-items:center;flex:none}
+.av.big{width:56px;height:56px;font-size:18px}
+.wz-alt{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;font-size:13px;color:var(--muted)}
+.wz-pac{display:flex;align-items:center;gap:16px;padding:14px;border:1px solid var(--line);border-radius:12px;background:#fbfcfb}
+.wz-pac-d{flex:1;min-width:0}
+.wz-pac-d b{display:block;font-size:17px}
+.wz-pac-d > span{color:var(--muted);font-size:13px}
+.wz-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.wz-esp{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#94a3b8;margin:14px 0 6px}
+.wz-esp:first-of-type{margin-top:0}
+.wz-turno{display:flex;align-items:center;gap:12px;width:100%;padding:11px 14px;margin-bottom:6px;border:1px solid var(--line);border-radius:10px;background:#fff;text-align:left;cursor:pointer;font:inherit}
+.wz-turno:hover{border-color:color-mix(in srgb,var(--brand) 40%,#fff)}
+.wz-turno.on{border-color:var(--brand);background:var(--brand-soft);box-shadow:inset 3px 0 0 var(--brand)}
+.wz-turno.full{opacity:.55;cursor:not-allowed}
+.wz-turno-m{flex:1;min-width:0}
+.wz-turno-m b{display:block;font-size:14px}
+.wz-turno-m small{color:var(--muted);font-size:12px}
+.wz-cupo{font-size:12px;font-weight:700;color:var(--ok);background:var(--ok-bg);padding:3px 9px;border-radius:10px;white-space:nowrap}
+.wz-cupo.low{color:var(--warn);background:var(--warn-bg)}
+.wz-cupo.none{color:var(--gray);background:var(--gray-bg)}
+.wz-fichas{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.wz-fichas button{height:56px;border:1.5px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;font:inherit}
+.wz-fichas button b{font-size:17px;line-height:1.1}
+.wz-fichas button small{font-size:11px;color:var(--muted)}
+.wz-fichas button:hover{border-color:var(--brand)}
+.wz-fichas button.tom{background:repeating-linear-gradient(135deg,#f1f5f9 0 6px,#e9eef3 6px 12px);border-color:#e2e8f0;color:#94a3b8;cursor:not-allowed}
+.wz-fichas button.tom small{color:#b6c0cc}
+.wz-fichas button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.wz-fichas button.on small{color:rgba(255,255,255,.8)}
+.wz-legend{display:flex;gap:16px;margin:10px 0 4px;font-size:12px;color:var(--muted)}
+.wz-legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-2px;border:1px solid var(--line)}
+.wz-legend i.tom{background:#e9eef3}.wz-legend i.sel{background:var(--brand);border-color:var(--brand)}
+.wz-check{display:flex;gap:8px;align-items:center;font-size:13px;margin:12px 0 0;font-weight:500;color:var(--ink)}
+.wz-sel{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.wz-sel div{background:var(--brand-soft);border-radius:10px;padding:10px 12px}
+.wz-sel span{display:block;font-size:11.5px;color:var(--muted)}
+.wz-sel b{font-size:19px;color:var(--brand)}
+.wz-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--muted);min-height:260px;text-align:center}
+.wz-tbl{width:100%;border-collapse:collapse;font-size:14px}
+.wz-tbl td{padding:10px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.wz-tbl .r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.wz-tbl .ok{color:var(--ok)}
+.wz-tbl tr.tot td{font-weight:700;font-size:15px;border-bottom:0;padding-top:12px}
+.wz-pay{display:flex;gap:6px;background:var(--gray-bg);padding:4px;border-radius:10px;margin-bottom:14px}
+.wz-pay button{flex:1;height:38px;border:0;border-radius:8px;background:none;font:inherit;font-weight:600;color:var(--muted);cursor:pointer}
+.wz-pay button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.1)}
+.wz-cambio{height:38px;display:flex;align-items:center;padding:0 12px;border-radius:8px;background:var(--ok-bg);color:var(--ok);font-weight:700;font-size:16px}
+.wz-cambio.bad{background:var(--bad-bg);color:var(--bad)}
+.wz-billetes{display:flex;gap:6px;margin-top:10px}
+.wz-billetes button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.wz-billetes button:hover{border-color:var(--brand)}
+.wz-qr{display:flex;gap:16px;align-items:center}
+.wz-qr b{font-size:22px}
+.wz-qr p{margin:4px 0 8px;font-size:13px;color:var(--muted)}
+.wz-pos{width:132px;height:100px;flex:none;border-radius:12px;background:#1e293b;color:#fff;display:grid;place-items:center;font-weight:800;letter-spacing:.1em}
+.wz-zero{display:flex;gap:12px;align-items:center;background:var(--info-bg);border-radius:10px;padding:14px;color:var(--info)}
+.wz-zero b{display:block;color:var(--ink)}.wz-zero span{color:var(--muted);font-size:13px}
+.wz-total{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);margin-top:16px;padding-top:12px}
+.wz-total span{color:var(--muted)}
+.wz-total b{font-size:28px;color:var(--brand)}
+.wz-done{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+.wz-ok{text-align:left}
+.wz-okic{width:52px;height:52px;border-radius:50%;background:var(--ok-bg);color:var(--ok);display:grid;place-items:center;font-size:26px;font-weight:700}
+.wz-ok h3{margin:12px 0 4px;font-size:20px}
+.wz-ok p{margin:0;color:#334155}
+.wz-list{margin:14px 0 18px;padding-left:18px;color:#475569;font-size:13.5px;line-height:1.8}
+.wz-actions{display:flex;gap:8px;flex-wrap:wrap}
+
+/* ---------- Ticket térmico 80 mm ---------- */
+.tk-wrap{position:sticky;top:130px}
+.tk-paper{background:#fff;padding:14px 0;border-radius:4px;box-shadow:0 10px 30px rgba(15,23,42,.15);
+  -webkit-mask:linear-gradient(#000 0 0) center/100% calc(100% - 12px) no-repeat,radial-gradient(circle 6px at 50% 0,#0000 98%,#000) 0 0/12px 6px repeat-x,radial-gradient(circle 6px at 50% 100%,#0000 98%,#000) 0 100%/12px 6px repeat-x}
+.ticket{width:302px;margin:0 auto;padding:6px 16px;font-family:"Courier New",ui-monospace,monospace;font-size:12px;color:#000;line-height:1.35}
+.tk-c{text-align:center}
+.tk-brand{font-size:17px;letter-spacing:.12em;font-family:inherit}
+.tk-hr{border-top:1px dashed #000;margin:8px 0}
+.tk-lbl{font-weight:700;letter-spacing:.08em}
+.tk-num{text-align:center;font-size:54px;font-weight:800;line-height:1;margin:6px 0 4px;letter-spacing:.02em}
+.tk-prio{border:1.5px solid #000;font-weight:700;padding:2px;margin:4px 20px}
+.tk-big{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.tk-big div{border:1.5px solid #000;text-align:center;padding:4px}
+.tk-big small{display:block;font-size:9.5px}
+.tk-big b{display:block;font-size:20px}
+.tk-row{display:flex;justify-content:space-between;gap:8px}
+.tk-row b,.tk-row span:last-child{text-align:right}
+.tk-tot{font-size:14px;margin:2px 0}
+.tk-qrrow{display:flex;gap:10px;align-items:center}
+.tk-qrrow span{display:block;font-size:11px}
+.tk-qr{width:76px;height:76px;border-width:4px;background-size:auto,auto,9px 9px}
+.tk-sm{font-size:10.5px;margin-top:4px}
+
+/* ---------- Pantalla de turnos ---------- */
+.tv{display:grid;grid-template-columns:1fr 1.2fr;gap:16px;background:#0b2e1a;border-radius:16px;padding:20px;color:#fff}
+.tv-now{background:var(--brand);border-radius:14px;padding:26px;text-align:center;display:flex;flex-direction:column;gap:6px;justify-content:center}
+.tv-now span{text-transform:uppercase;letter-spacing:.12em;font-size:13px;opacity:.85}
+.tv-now b{font-size:84px;line-height:1;font-weight:800}
+.tv-now div{font-size:20px}
+.tv-now small{opacity:.8}
+.tv-list{display:flex;flex-direction:column;gap:8px}
+.tv-h,.tv-r{display:grid;grid-template-columns:1fr 1fr 1.6fr;gap:10px;align-items:center;padding:10px 16px}
+.tv-h{font-size:12px;text-transform:uppercase;letter-spacing:.1em;opacity:.6}
+.tv-r{background:rgba(255,255,255,.07);border-radius:10px}
+.tv-r b{font-size:26px}
+.tv-next{margin-top:auto;padding:12px 16px;border-radius:10px;background:rgba(255,255,255,.05);font-size:14px;opacity:.85}
+
+@media (max-width:1100px){ .wz-grid,.wz-done,.tv{grid-template-columns:1fr} .tk-wrap{position:static} }
+
+/* ---------- Impresión: solo el ticket ---------- */
+@media print{
+  @page{size:80mm auto;margin:0}
+  body *{visibility:hidden !important}
+  #ticket,#ticket *{visibility:visible !important}
+  #ticket{position:absolute;left:0;top:0;width:72mm;padding:2mm 4mm}
+  .tk-paper{box-shadow:none;-webkit-mask:none}
+}
+.wz-check{justify-content:flex-start;text-align:left}
+.wz-check input{width:16px;height:16px;flex:none;margin:0}
+
+/* Paso 2 · buscador de especialidades */
+.es-card{margin-bottom:16px}
+.es-box{position:relative}
+.es-search .kbd{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:2px 6px;white-space:nowrap}
+.es-drop{margin-top:8px;border:1px solid var(--line);border-radius:12px;max-height:360px;overflow:auto;background:#fff}
+.es-opt{display:flex;align-items:center;gap:12px;width:100%;padding:10px 14px;border:0;border-top:1px solid var(--line);background:#fff;text-align:left;font:inherit;cursor:pointer}
+.es-opt:first-child{border-top:0}
+.es-opt.on{background:var(--brand-soft)}
+.es-ic{width:38px;height:38px;border-radius:10px;background:var(--brand-soft);color:var(--brand);display:grid;place-items:center;flex:none}
+.es-opt.on .es-ic{background:var(--brand);color:#fff}
+.es-ic svg path{fill:currentColor}
+.es-n{flex:1;min-width:0}
+.es-n b{display:block;font-size:14px}
+.es-n small{color:var(--muted);font-size:12px}
+.es-p{font-size:12.5px;color:#475569;white-space:nowrap}
+.es-none{padding:16px;color:var(--muted);font-size:13.5px}
+.es-frec{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:12px}
+.es-frec span{font-size:12px;color:var(--muted);margin-right:4px}
+.es-frec button{height:30px;padding:0 12px;border-radius:15px;border:1px solid var(--line);background:#fff;font:inherit;font-size:12.5px;cursor:pointer}
+.es-frec button:hover{border-color:var(--brand);color:var(--brand)}
+.es-picked{display:flex;align-items:center;gap:14px;padding:12px 14px;border:1.5px solid var(--brand);border-radius:12px;background:var(--brand-soft)}
+.es-picked > div{flex:1;min-width:0}
+.es-picked b{display:block;font-size:16px;color:var(--brand)}
+.es-picked span{color:#475569;font-size:12.5px}
+.es-picked .es-ic{background:#fff}
+.wz-turno .av{width:36px;height:36px}
+
+/* buscadores grandes del asistente */
+.wz-search{border:1.5px solid #b8c4cf;background:#f9fbfa}
+.wz-search input{border:0 !important;background:transparent !important;box-shadow:none !important}
+.wz-search:focus-within{background:#fff}
+
+/* Recepción · tipo de servicio (consulta, laboratorio, imagen, telemedicina) */
+.ar-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.ar-tabs button{display:flex;align-items:center;gap:10px;text-align:left;padding:10px 12px;border:1.5px solid #d5dde5;background:#fff;border-radius:12px;font:inherit;cursor:pointer}
+.ar-tabs button:hover{border-color:#94a3b8}
+.ar-tabs button.on{border-color:var(--brand);background:var(--brand-soft);box-shadow:inset 0 0 0 1px var(--brand)}
+.ar-tabs button.on .es-ic{background:var(--brand);color:#fff}
+.ar-tabs b{display:block;font-size:13.5px}
+.ar-tabs small{display:block;font-size:11.5px;color:var(--muted);line-height:1.3}
+.im-box{margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.im-box.tele{padding-bottom:12px}
+.im-prep{display:flex;gap:8px;align-items:flex-start;margin-top:10px;padding:9px 12px;border-radius:9px;background:var(--warn-bg);color:#78350f;font-size:12.5px;line-height:1.4}
+.im-box.tele .im-prep{margin-top:0;background:var(--info-bg);color:#0c4a6e}
+.im-prep svg{flex:none;margin-top:1px}
+.im-prep svg path{fill:currentColor}
+input.bad{border-color:var(--bad) !important;background:var(--bad-bg) !important}
+@media (max-width:1100px){.ar-tabs{grid-template-columns:1fr 1fr}}
+
+/* Recepción · laboratorio por categorías */
+.lb-cats{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
+.lb-cats button{height:30px;padding:0 12px;border-radius:15px;border:1.5px solid #d5dde5;background:#fff;font:inherit;font-size:12.5px;cursor:pointer}
+.lb-cats button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.lb-cats em{font-style:normal;font-size:11px;font-weight:700;background:var(--brand-soft);color:var(--brand);border-radius:8px;padding:0 6px;margin-left:2px}
+.lb-cats button.on em{background:#fff}
+.lb-list{display:flex;flex-direction:column;gap:6px;max-height:260px;overflow:auto}
+.lb-ex{display:flex !important;align-items:center;gap:10px;margin:0 !important;padding:8px 12px;border:1.5px solid #d5dde5;border-radius:10px;cursor:pointer;font-weight:400}
+.lb-ex:hover{border-color:#94a3b8}
+.lb-ex.on{border-color:var(--brand);background:var(--brand-soft)}
+.lb-ex input{width:16px;height:16px;margin:0;flex:none;accent-color:var(--brand)}
+.lb-ex span{flex:1;min-width:0}
+.lb-ex b{display:block;font-size:13px}
+.lb-ex small{font-size:11.5px;color:var(--muted)}
+.lb-ex em{font-style:normal;font-weight:700;font-size:13px;white-space:nowrap}
+.lb-sum{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:10px;padding:10px 12px;border-radius:10px;background:#f8fafc;border:1px solid #d5dde5}
+.lb-sum span{display:block;font-size:12px;color:var(--muted)}
+.lb-sum > b{font-size:16px;color:var(--brand);white-space:nowrap}
+
+/* Pacientes del día: 3 filtros uniformes (buscador, estado, origen) */
+.rec-bar{justify-content:flex-start;gap:12px}
+.rec-find{flex:1 1 420px;max-width:640px}
+.rec-find input{height:40px;border:1.5px solid var(--brand);border-radius:9px}
+.rec-find .btn-new{height:40px}
+.rec-sel{display:flex;gap:12px}
+.rec-sel label{position:relative;display:block}
+.rec-sel label span{position:absolute;top:-8px;left:10px;padding:0 4px;background:var(--bg,#f6f8f7);font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--brand)}
+.rec-sel select{height:40px;min-width:190px;padding:0 34px 0 12px;border:1.5px solid var(--brand);border-radius:9px;background:#fff;font-size:14px;color:var(--ink);cursor:pointer}
+.rec-sel select:focus{outline:none;box-shadow:0 0 0 3px var(--brand-soft)}
+.rec .rec-find input{border:1.5px solid var(--brand) !important;border-radius:9px !important;height:40px}
+
+/* Selects de Pacientes del día con el mismo estilo que el buscador */
+.rec-sel label span{display:none}
+.rec .rec-find input,.rec .rec-sel select{height:40px !important;border:1px solid #b8c4cf !important;border-radius:8px !important;background:#fff !important;font-size:14px !important;font-weight:400 !important;font-family:inherit;color:var(--ink);box-shadow:none !important}
+.rec .rec-sel select{min-width:200px;padding:0 12px !important}
+.rec .rec-find input:focus,.rec .rec-sel select:focus{outline:none;border-color:var(--brand) !important;box-shadow:0 0 0 3px var(--brand-soft) !important}
+.rec-bar{align-items:center}
+
+/* Botones de acción de Pacientes del día: cada uno con su color */
+.rec-tbl .act{min-width:112px;height:32px;padding:0 12px;border:0 !important;border-radius:8px;color:#fff !important;font-weight:700;font-size:12.5px;justify-content:center;opacity:1 !important;box-shadow:0 1px 2px rgba(15,23,42,.12);transition:filter .15s,transform .15s,box-shadow .15s}
+.rec-tbl .act:hover{filter:brightness(1.1);transform:translateY(-1px);box-shadow:0 4px 10px rgba(15,23,42,.18)}
+.rec-tbl .act-admitir{background:var(--brand) !important}
+.rec-tbl .act-caja{background:#d97706 !important}
+.rec-tbl .act-llamar{background:#2563eb !important}
+.rec-tbl .act-ver{background:#0d9488 !important}
+.rec-tbl .act-comp{background:#7c3aed !important}
+.rec-tbl .act-reprog{background:#64748b !important}
+.rec-tbl tr.dim .act{opacity:1 !important}
+.rec-tbl .act{min-width:96px;padding:0 10px;font-size:12px}
+
+/* Modal Admitir paciente */
+.adm-head{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.adm-head > div{flex:1}
+.adm-av{width:42px;height:42px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:700}
+.adm-box{border:1.5px solid #d5dde5;border-radius:12px;padding:10px 14px;background:#fbfcfd}
+.adm-t{font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--brand);margin-bottom:6px}
+.adm-row{display:flex;justify-content:space-between;gap:14px;padding:6px 0;border-bottom:1px solid #eef2f5;font-size:13.5px}
+.adm-row:last-child{border-bottom:0}
+.adm-row span{color:var(--muted)}
+.adm-chk{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:13.5px;cursor:pointer}
+#modal .adm-chk{display:flex !important;flex-direction:row;justify-content:flex-start;text-align:left;margin:0;font-weight:500;color:var(--ink);text-transform:none;letter-spacing:0}
+#modal .adm-chk input{width:17px !important;height:17px !important;flex:none;margin:0;accent-color:var(--brand)}

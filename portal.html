@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mi salud · Portal del paciente · QQ Medical</title>
+<!-- Django: templates/portal/base_portal.html + una plantilla por sección
+     (inicio, citas, resultados, medicamentos, mensajes, pagos, perfil).
+     Usuario externo: solo ve su propia información. -->
+<link rel="stylesheet" href="static/css/base.css?v=1.0.0">
+<link rel="stylesheet" href="static/css/components.css?v=1.0.0">
+<link rel="stylesheet" href="static/css/layout.css?v=1.0.0">
+<link rel="stylesheet" href="static/css/views.css?v=1.0.0">
+<link rel="stylesheet" href="static/css/portal/portal.css?v=1.0.0">
+</head>
+<body class="pp">
+  <header class="pp-top">
+    <a class="pp-brand" href="#inicio"><span class="pp-logo">Q</span><span>QQ Medical <small>Mi salud</small></span></a>
+    <div class="pp-top-r">
+      <a class="pp-staff" href="escritorio.html" title="Vista previa del personal">Volver al HIS</a>
+      <button class="pp-ico" onclick="go('mensajes')" title="Mensajes"><span id="icMsg"></span><i class="pp-dotn">2</i></button>
+      <div class="pp-me"><span class="pp-av">ML</span><div><b>María Fernanda</b><small>HC-000124</small></div></div>
+    </div>
+  </header>
+
+  <div class="pp-shell">
+    <nav class="pp-nav" id="nav"></nav>
+    <main class="pp-main" id="main"></main>
+  </div>
+  <nav class="pp-tabbar" id="tabbar"></nav>
+  <script src="static/js/data/his-data.js?v=1.0.0"></script>
+  <script src="static/js/data/his-icons.js?v=1.0.0"></script>
+  <script src="static/js/portal/portal.js?v=1.0.0"></script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+/* =========================================================
+   QQ Medical · HIS — M8 · Órdenes y resultados
+   Bandeja de resultados de laboratorio.
+   ========================================================= */
+
+/* =========================================================
+   M8 RESULTADOS · bandeja de trabajo + informe
+   ========================================================= */
+.rs{display:grid;grid-template-columns:320px minmax(0,1fr);gap:16px;padding:16px 20px 24px;align-items:start}
+.rs-list{padding:0;position:sticky;top:130px;max-height:calc(100vh - 150px);display:flex;flex-direction:column;overflow:hidden}
+.rs-tabs{display:flex;border-bottom:1px solid var(--line)}
+.rs-tabs button{flex:1;border:0;background:none;padding:11px 4px;font:inherit;font-size:12.5px;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent}
+.rs-tabs button.on{color:var(--brand);border-bottom-color:var(--brand)}
+.rs-tabs em{font-style:normal;background:var(--gray-bg);border-radius:9px;padding:0 6px;font-size:11px;margin-left:2px}
+.rs-tabs button.on em{background:var(--brand-soft)}
+.rs-find{display:flex;align-items:center;gap:6px;margin:10px;border:1.5px solid #b8c4cf;background:#f9fbfa;border-radius:8px;padding:0 10px;height:34px;color:var(--muted)}
+.rs-find input{border:0 !important;background:transparent !important;box-shadow:none !important;padding:0 !important;height:30px;flex:1;outline:0}
+.rs-items{overflow:auto;flex:1}
+.rs-it{display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:#fff;padding:10px 14px;font:inherit;cursor:pointer;border-left:3px solid transparent}
+.rs-it:hover{background:#f8fafc}
+.rs-it.on{background:var(--brand-soft);border-left-color:var(--brand)}
+.rs-it-h{display:flex;align-items:center;gap:6px}
+.rs-it-h b{font-size:13px}
+.rs-date{margin-left:auto;font-size:11.5px;color:var(--muted)}
+.rs-urg{font-size:10.5px;font-weight:700;color:#fff;background:var(--bad);border-radius:4px;padding:1px 5px}
+.rs-it-p{font-size:13px;margin-top:2px}
+.rs-it-e{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rs-it-f{display:flex;gap:6px;align-items:center;margin-top:6px;flex-wrap:wrap}
+.rs-alt{font-size:11px;font-weight:700;color:var(--bad)}
+.rs-okk{font-size:11px;font-weight:600;color:var(--ok)}
+.rs-det{display:flex;flex-direction:column;gap:14px;min-width:0}
+.rs-head{padding:16px 18px}
+.rs-h1{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.rs-h1 h2{margin:0;font-size:22px}
+.rs-pac{display:flex;align-items:center;gap:10px;margin:12px 0;padding:10px 12px;background:#f8fafc;border-radius:10px}
+.rs-pac b{display:block;font-size:15px}
+.rs-pac small{color:var(--muted);font-size:12px}
+.rs-dl{display:grid;grid-template-columns:repeat(3,auto 1fr);gap:6px 12px;margin:0;font-size:13px}
+.rs-dl dt{color:var(--muted)}
+.rs-dl dd{margin:0}
+.rs-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.rs-grp{font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--brand);margin:16px 0 6px;padding-bottom:4px;border-bottom:2px solid var(--brand-soft)}
+.rs-tbl{width:100%;border-collapse:collapse;font-size:13px}
+.rs-tbl th{text-align:left;font-size:11.5px;color:var(--muted);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line)}
+.rs-tbl td{padding:8px;border-bottom:1px solid #f1f5f9;vertical-align:middle}
+.rs-tbl tr.out{background:#fff7f7}
+.rs-in{width:130px;height:32px}
+.rs-in.bad{border-color:var(--bad) !important;color:var(--bad);font-weight:700;background:var(--bad-bg) !important}
+.rs-val{font-weight:700}
+.rs-val.bad{color:var(--bad)}
+.rs-hl{font-size:11px;font-weight:700;color:var(--bad);margin-left:4px;white-space:nowrap}
+.rs-gauge{position:relative;height:8px;border-radius:4px;background:#fee2e2;margin:0 6px}
+.rs-gauge i.ok{position:absolute;top:0;bottom:0;background:#bbf7d0}
+.rs-gauge b{position:absolute;top:-4px;width:4px;height:16px;border-radius:2px;background:var(--ok);transform:translateX(-50%)}
+.rs-gauge b.bad{background:var(--bad)}
+.rs-tr{font-weight:700;margin-left:2px}
+.rs-pub{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.rs-pub span{font-size:12px;font-weight:600;border-radius:14px;padding:4px 10px}
+.rs-pub .ok{background:var(--ok-bg);color:var(--ok)}
+.rs-pub .wait{background:var(--gray-bg);color:var(--muted)}
+.rs-pub .bad{background:var(--bad-bg);color:var(--bad)}
+.rs-obs{margin-top:16px;padding:12px 14px;border-radius:10px;background:var(--warn-bg);font-size:13px}
+.rs-obs p{margin:4px 0 0}
+.rs-firma{display:flex;gap:40px;margin-top:18px;padding-top:12px;border-top:1px dashed #cbd5e1;font-size:13px}
+.rs-firma span{display:block;font-size:11.5px;color:var(--muted)}
+.rs-firma small{display:block;color:var(--muted);font-size:11.5px}
+.rs-tubes{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:6px}
+@media (max-width:1100px){.rs{grid-template-columns:1fr}.rs-list{position:static;max-height:none}.rs-dl{grid-template-columns:auto 1fr}}

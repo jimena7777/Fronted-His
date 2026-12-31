@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Iniciar sesión · QQ Medical HIS</title>
+<!-- Django: templates/registration/login.html  ·  {% load static %} -->
+<link rel="stylesheet" href="static/css/base.css?v=1.0.0">
+<link rel="stylesheet" href="static/css/components.css?v=1.0.0">
+<link rel="stylesheet" href="static/css/layout.css?v=1.0.0">
+<link rel="stylesheet" href="static/css/views.css?v=1.0.0">
+</head>
+<body>
+<div class="login-wrap">
+  <section class="login-hero">
+    <div class="brand"><span class="brand-mark">Q</span> QQ Medical · HIS</div>
+    <div>
+      <h1>Sistema de Información<br>Hospitalaria</h1>
+      <p>Acompaña al paciente en toda la consulta externa: registro, agenda, atención, exámenes, cobro y su historial en el portal.</p>
+      <ul class="hero-list">
+        <li><span>✓</span> Un solo historial clínico para todas las sedes</li>
+        <li><span>✓</span> Agenda ordenada, sin citas duplicadas</li>
+        <li><span>✓</span> Cada usuario ve solo lo que le corresponde</li>
+        <li><span>✓</span> Control de cobros, facturación y pagos en línea</li>
+      </ul>
+    </div>
+    <div class="small" style="opacity:.7">Versión 1 · Boceto navegable · © 2026</div>
+  </section>
+
+  <section class="login-side">
+    <!-- Paso 1: credenciales -->
+    <form class="login-card" id="step1" onsubmit="paso1(event)">
+      <h2>Iniciar sesión</h2>
+      <p class="muted" style="margin:0 0 10px">Ingrese con su usuario institucional.</p>
+      <label class="req" for="user">Usuario</label>
+      <input id="user" value="vrios" autocomplete="username" required>
+      <label class="req" for="pass">Contraseña</label>
+      <input id="pass" type="password" value="demo" autocomplete="current-password" required>
+      <label for="sede">Sede</label>
+      <select id="sede"></select>
+      <div class="login-row">
+        <label><input type="checkbox" checked> Recordar usuario</label>
+        <a href="#" onclick="alert('Se enviará un enlace de recuperación a su correo institucional.');return false">¿Olvidó su contraseña?</a>
+      </div>
+      <button class="btn btn-primary btn-block" style="margin-top:20px">Ingresar</button>
+      <div class="demo-box">
+        <b>Demo:</b> elija con qué rol entrar para ver su escritorio.
+        <select id="role" style="margin-top:8px"></select>
+        <div style="margin-top:8px">Bloqueo tras 5 intentos fallidos · cierre por inactividad a los 15 min.</div>
+      </div>
+    </form>
+
+    <!-- Paso 2: verificación en dos pasos -->
+    <form class="login-card hidden" id="step2" onsubmit="paso2(event)">
+      <h2>Verificación en dos pasos</h2>
+      <p class="muted" style="margin:0">Ingrese el código de 6 dígitos de su aplicación autenticadora.</p>
+      <div class="otp"></div>
+      <button class="btn btn-primary btn-block" style="margin-top:20px">Verificar</button>
+      <button type="button" class="btn btn-neutral btn-block" style="margin-top:8px" onclick="volver()">Volver</button>
+      <div class="demo-box">Demo: cualquier código sirve.</div>
+    </form>
+  </section>
+</div>
+  <script src="static/js/data/his-data.js?v=1.0.0"></script>
+  <script src="static/js/data/his-icons.js?v=1.0.0"></script>
+<script>
+  const $ = s => document.querySelector(s);
+  $("#sede").innerHTML = SEDES.map(s => `<option>${s}</option>`).join("");
+  $("#role").innerHTML = Object.entries(ROLES).map(([k, r]) => `<option value="${k}" ${k === "medico" ? "selected" : ""}>${r.label} — ${DEMO_USERS[k].name}</option>`).join("");
+  $("#role").addEventListener("change", e => {
+    const map = { admin:"admin", recepcion:"rsalazar", enfermeria:"gnina", medico:"vrios", laboratorio:"lapaza", cajero:"jmamani" };
+    $("#user").value = map[e.target.value];
+  });
+  $(".otp").innerHTML = Array.from({ length: 6 }, (_, i) => `<input maxlength="1" inputmode="numeric" value="${"482913"[i]}">`).join("");
+  document.querySelectorAll(".otp input").forEach((el, i, all) => el.addEventListener("input", () => { if (el.value && all[i + 1]) all[i + 1].focus(); }));
+
+  function paso1(e) { e.preventDefault(); $("#step1").classList.add("hidden"); $("#step2").classList.remove("hidden"); document.querySelector(".otp input").focus(); }
+  function volver() { $("#step2").classList.add("hidden"); $("#step1").classList.remove("hidden"); }
+  function paso2(e) {
+    e.preventDefault();
+    const role = $("#role").value;
+    sessionStorage.setItem("his_session", JSON.stringify({ user: $("#user").value, role, name: DEMO_USERS[role].name, sede: $("#sede").value }));
+    location.href = "escritorio.html";
+  }
+</script>
+</body>
+</html>

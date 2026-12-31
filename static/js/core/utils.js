@@ -1,0 +1,58 @@
+/* =========================================================
+   HIS · Utilidades comunes
+   Selectores, íconos, insignias de estado, toast, modal y sesión.
+   En Django: template tags / filtros y request.user.
+   ========================================================= */
+
+/* ---------- Utilidades ---------- */
+const $  = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const svg = (name, size = 18, sw = 1.8) =>
+  `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${ICONS[name] || ""}</svg>`;
+/* Ícono de módulo: Healthicons si existe, si no el ícono de línea */
+const appIcon = (key, fallback, size = 52) => HICONS[key]
+  ? `<svg class="hi" width="${size}" height="${size}" viewBox="0 0 48 48" fill="none">${HICONS[key]}</svg>`
+  : svg(fallback, size, 1.5);
+/* Ícono de pantalla (sidebar / recuadros): Healthicons según la etiqueta */
+const uiIcon = (label, fallback = "chev", size = 20) => {
+  const k = SB_ICON[label];
+  return k && HICONS_UI[k] ? `<svg class="hi" width="${size}" height="${size}" viewBox="0 0 48 48" fill="none">${HICONS_UI[k]}</svg>` : svg(fallback, size);
+};
+const badge = t => STATE_CLASS[t] ? `<span class="badge ${STATE_CLASS[t]}">${t}</span>` : t;
+const initials = n => n.replace(/^(Dra?\.|Lic\.|Téc\.)\s*/, "").split(" ").slice(0, 2).map(x => x[0]).join("").toUpperCase();
+const BADGE_COLS = ["Estado", "Pago", "Pago en línea", "Prioridad"];
+/* Origen de la atención: cómo se reservó */
+const ORIGEN = {
+  "En línea":   { cls: "o-web", ic: "devices/mobile", txt: "Reserva en línea", tip: "Reservó desde el portal del paciente o la web" },
+  "Presencial": { cls: "o-pre", ic: "people/person",  txt: "Presencial",       tip: "Reservó o sacó ficha en ventanilla del hospital" },
+};
+const origen = (v, short) => { const o = ORIGEN[v]; if (!o) return v;
+  const ico = typeof HICONS_UI !== "undefined" && HICONS_UI[o.ic] ? `<svg class="hi" width="13" height="13" viewBox="0 0 48 48">${HICONS_UI[o.ic]}</svg>` : "";
+  return `<span class="org ${o.cls}" title="${o.tip}">${ico}${short ? v : o.txt}</span>`; };
+
+function toast(msg) {
+  let t = $("#toast");
+  if (!t) { t = document.createElement("div"); t.id = "toast"; t.className = "toast"; document.body.appendChild(t); }
+  t.textContent = msg; t.classList.remove("hidden");
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.add("hidden"), 2400);
+}
+
+function modal(title, body, actions = "") {
+  closeModal();
+  const m = document.createElement("div");
+  m.className = "modal-bg"; m.id = "modal";
+  m.innerHTML = `<div class="modal"><header><h3>${title}</h3><button class="icon-btn" style="color:var(--muted)" onclick="closeModal()">✕</button></header>
+    <div class="body">${body}</div><footer>${actions || '<button class="btn btn-neutral" onclick="closeModal()">Cerrar</button>'}</footer></div>`;
+  m.addEventListener("click", e => { if (e.target === m) closeModal(); });
+  document.body.appendChild(m);
+}
+function closeModal() { const m = $("#modal"); if (m) m.remove(); }
+
+/* ---------- Sesión (en Django: request.user + middleware) ---------- */
+const Session = {
+  get() { try { return JSON.parse(sessionStorage.getItem("his_session")); } catch { return null; } },
+  set(s) { sessionStorage.setItem("his_session", JSON.stringify(s)); },
+  clear() { sessionStorage.removeItem("his_session"); },
+  require() { const s = this.get(); if (!s) location.href = "index.html"; return s; },
+};
+function appsFor(role) { return APPS.filter(a => a.roles.includes(role)); }

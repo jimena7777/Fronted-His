@@ -1,0 +1,8 @@
+/* =========================================================
+   QQ Medical · HIS — M1 · Seguridad
+   Matriz de permisos.
+   ========================================================= */
+
+/* Matriz de permisos */
+.matrix td,.matrix th{text-align:center}
+.matrix td:first-child,.matrix th:first-child{text-align:left}
