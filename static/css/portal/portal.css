@@ -48,7 +48,7 @@ body.pp{background:#f4f7f5;color:var(--ink)}
 .pp-hello p{margin:0;opacity:.8;font-size:14px}
 .pp-hello h1{margin:2px 0 4px;font-size:26px;color:#fff}
 .pp-hello span{font-size:12.5px;opacity:.75}
-.pp-quick{display:grid;grid-template-columns:repeat(4,104px);gap:10px}
+.pp-quick{display:grid;grid-template-columns:repeat(3,104px);gap:10px}
 .pp-quick button{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);color:#fff;border-radius:14px;padding:14px 8px;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12.5px;font-weight:600;cursor:pointer;text-align:center;line-height:1.25}
 .pp-quick button:hover{background:#fff;color:var(--brand)}
 .pp-alerts{display:grid;gap:10px;margin-bottom:16px}
@@ -177,6 +177,26 @@ body.pp{background:#f4f7f5;color:var(--ink)}
 .pp-slots button{height:38px;border:1px solid var(--line);border-radius:9px;background:#fff;font-weight:600;cursor:pointer}
 .pp-slots button:hover{border-color:var(--brand)}
 .pp-slots button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+/* Reserva en pasos: Cita → Pago → Confirmada */
+.pp-steps{display:flex;gap:6px;margin-bottom:18px}
+.pp-steps div{flex:1;display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:var(--muted);padding-bottom:10px;border-bottom:3px solid var(--line)}
+.pp-steps span{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;background:var(--gray-bg);color:var(--muted);flex:none}
+.pp-steps .on{color:var(--brand);border-color:var(--brand)}
+.pp-steps .on span{background:var(--brand);color:#fff}
+.pp-steps .done{color:var(--brand);border-color:color-mix(in srgb,var(--brand) 45%,#fff)}
+.pp-steps .done span{background:color-mix(in srgb,var(--brand) 14%,#fff);color:var(--brand)}
+.pp-rv-total{display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding:12px 16px;border-radius:12px;background:color-mix(in srgb,var(--brand) 7%,#fff);border:1px solid color-mix(in srgb,var(--brand) 18%,#fff)}
+.pp-rv-total span{font-size:13px;color:#475569}
+.pp-rv-total b{font-size:18px;color:var(--brand)}
+.pp-rv-sum{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;margin-bottom:14px}
+.pp-rv-sum span{display:block;font-size:11.5px;color:var(--muted)}
+.pp-rv-sum b{font-size:13.5px}
+.pp-rv-ok{text-align:center;padding:6px 0 16px}
+.pp-rv-ok h3{margin:10px 0 4px;font-size:18px}
+.pp-rv-ok p{margin:0}
+.pp-rv-check{width:56px;height:56px;margin:0 auto;border-radius:50%;display:grid;place-items:center;font-size:26px;font-weight:800;color:#fff;background:var(--brand);box-shadow:0 0 0 8px color-mix(in srgb,var(--brand) 12%,#fff)}
+.pp-rv-foot{display:flex;justify-content:flex-end;gap:8px;width:100%}
+@media (max-width:520px){.pp-rv-sum{grid-template-columns:1fr}.pp-steps div{font-size:11.5px}}
 .pp-pay{display:flex;justify-content:space-between;align-items:center;background:#f8faf9;border-radius:12px;padding:14px 16px;margin-bottom:14px}
 .pp-pay b{font-size:22px}
 .pp-paytabs{display:flex;gap:6px;background:var(--gray-bg);padding:4px;border-radius:10px;margin-bottom:14px}
@@ -202,7 +222,7 @@ body.pp{background:#f4f7f5;color:var(--ink)}
   .pp-tabbar a.on{color:var(--brand)}
   .pp-tabbar a i{position:absolute;top:2px;left:calc(50% + 8px);width:8px;height:8px;border-radius:50%;background:var(--bad)}
   .pp-hello{padding:20px}
-  .pp-quick{grid-template-columns:repeat(4,1fr);width:100%}
+  .pp-quick{grid-template-columns:repeat(3,1fr);width:100%}
   .pp-quick button{padding:10px 4px;font-size:11px}
   .pp-grid{grid-template-columns:1fr}
   .pp-card.span2{grid-column:auto}

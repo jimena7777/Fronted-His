@@ -111,7 +111,6 @@ const VIEWS = {
       <div class="pp-quick">
         <button onclick="reservar()">${hi("objects/calendar", 26)}<span>Reservar cita</span></button>
         <button onclick="go('resultados')">${hi("symbols/lab-search", 26)}<span>Ver resultados</span></button>
-        <button onclick="pagar(120,'Control · Medicina general')">${hi("objects/credit-card", 26)}<span>Pagar en línea</span></button>
         <button onclick="go('mensajes')">${hi("symbols/communication", 26)}<span>Escribir al médico</span></button>
       </div>
     </section>
@@ -239,17 +238,72 @@ function payTab(btn, t) {
     : `<div class="pp-form"><label>Número de tarjeta<input placeholder="Tarjeta de prueba" disabled></label><div class="pp-2"><label>Vence<input placeholder="MM/AA" disabled></label><label>CVV<input placeholder="•••" disabled></label></div>
        <p class="pp-muted small">Demo: el pago con tarjeta lo procesa la pasarela; aquí no se ingresan datos.</p></div>`;
 }
-function reservar() {
-  sheet("Reservar cita", `<div class="pp-form">
-    <label>Especialidad<select><option>Medicina general</option><option>Cardiología</option><option>Ginecología</option><option>Pediatría</option></select></label>
-    <label>Tipo de atención<select><option>Presencial · Sede Central</option><option>Presencial · Sede Norte</option><option>Teleconsulta</option></select></label>
-    <label>Profesional<select><option>Dra. Valeria Ríos</option><option>Primer profesional disponible</option></select></label>
-    <div class="pp-lbl">Horarios disponibles · lunes 11 de enero</div>
-    <div class="pp-slots">${["08:00", "08:20", "09:40", "10:00", "11:20", "15:00", "15:40", "16:20"].map((h, i) => `<button class="${i === 1 ? "on" : ""}" onclick="this.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===this))">${h}</button>`).join("")}</div>
-    <label>Motivo (opcional)<textarea rows="2" placeholder="Control de presión arterial"></textarea></label></div>`,
-    `<button class="btn btn-outline" onclick="closeSheet()">Cancelar</button><button class="btn btn-primary" onclick="closeSheet();toast('Cita reservada. Le enviamos la confirmación por SMS.')">Confirmar reserva</button>`);
+/* ---------- Reservar cita: 1 Cita → 2 Pago → 3 Confirmada ----------
+   La cita solo queda reservada cuando se paga. Reprogramar no cobra de nuevo. */
+const RV_ESP = { "Medicina general": 120, "Cardiología": 180, "Ginecología": 150, "Pediatría": 130 };
+const RV_PRO = { "Medicina general": ["Dra. Valeria Ríos", "Dr. Andrés Villca"], "Cardiología": ["Dr. Marcelo Antezana"], "Ginecología": ["Dra. Carla Mendoza"], "Pediatría": ["Dr. Luis Quispe"] };
+const RV_HORAS = ["08:00", "08:20", "09:40", "10:00", "11:20", "15:00", "15:40", "16:20"];
+let RV = {};
+
+function reservar(reprog = false) {
+  RV = { reprog, esp: "Medicina general", modo: "Presencial · Sede Central", pro: "Dra. Valeria Ríos", hora: "08:20", motivo: "", metodo: "qr" };
+  sheet(reprog ? "Reprogramar cita" : "Reservar cita", `<div id="rvSteps"></div><div id="rvBody"></div>`, `<div id="rvFoot" class="pp-rv-foot"></div>`);
+  rvPaso(1);
 }
-function reprogramar() { reservar(); $(".pp-sheet-h b").textContent = "Reprogramar cita"; }
+function reprogramar() { reservar(true); }
+
+function rvGuardar() {   /* lee el paso 1 antes de cambiar de paso */
+  const v = id => $("#" + id)?.value;
+  if ($("#rvEsp")) Object.assign(RV, { esp: v("rvEsp"), modo: v("rvModo"), pro: v("rvPro"), motivo: v("rvMot"), hora: $(".pp-slots button.on")?.textContent || RV.hora });
+}
+function rvEsp(e) {
+  RV.esp = e; RV.pro = RV_PRO[e][0];
+  $("#rvPro").innerHTML = RV_PRO[e].map(x => `<option>${x}</option>`).join("") + `<option>Primer profesional disponible</option>`;
+  $("#rvPrecio").textContent = bs(RV_ESP[e]);
+}
+
+function rvPaso(n) {
+  rvGuardar();
+  const pasos = RV.reprog ? ["Cita", "Listo"] : ["Cita", "Pago", "Confirmada"];
+  const idx = RV.reprog && n === 3 ? 2 : n;
+  $("#rvSteps").innerHTML = `<div class="pp-steps">${pasos.map((p, i) => `<div class="${i + 1 < idx ? "done" : i + 1 === idx ? "on" : ""}"><span>${i + 1 < idx ? "✓" : i + 1}</span>${p}</div>`).join("")}</div>`;
+  const monto = RV_ESP[RV.esp];
+  const resumen = `<div class="pp-rv-sum">
+      <div><span>Especialidad</span><b>${RV.esp}</b></div><div><span>Profesional</span><b>${RV.pro}</b></div>
+      <div><span>Fecha y hora</span><b>Lun 11 ene 2027 · ${RV.hora}</b></div><div><span>Atención</span><b>${RV.modo}</b></div></div>`;
+
+  if (n === 1) {
+    $("#rvBody").innerHTML = `<div class="pp-form">
+      <label>Especialidad<select id="rvEsp" onchange="rvEsp(this.value)">${Object.keys(RV_ESP).map(e => `<option ${e === RV.esp ? "selected" : ""}>${e}</option>`).join("")}</select></label>
+      <label>Tipo de atención<select id="rvModo">${["Presencial · Sede Central", "Presencial · Sede Norte", "Teleconsulta"].map(m => `<option ${m === RV.modo ? "selected" : ""}>${m}</option>`).join("")}</select></label>
+      <label>Profesional<select id="rvPro">${[...RV_PRO[RV.esp], "Primer profesional disponible"].map(x => `<option ${x === RV.pro ? "selected" : ""}>${x}</option>`).join("")}</select></label>
+      <div class="pp-lbl">Horarios disponibles · lunes 11 de enero</div>
+      <div class="pp-slots">${RV_HORAS.map(h => `<button class="${h === RV.hora ? "on" : ""}" onclick="this.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===this))">${h}</button>`).join("")}</div>
+      <label>Motivo (opcional)<textarea id="rvMot" rows="2" placeholder="Control de presión arterial">${RV.motivo}</textarea></label></div>
+      ${RV.reprog ? `<p class="pp-muted small">Su pago anterior se mantiene: no se cobra de nuevo al reprogramar.</p>` : `<div class="pp-rv-total"><span>Costo de la consulta</span><b id="rvPrecio">${bs(monto)}</b></div>`}`;
+    $("#rvFoot").innerHTML = `<button class="btn btn-outline" onclick="closeSheet()">Cancelar</button>
+      <button class="btn btn-primary" onclick="rvPaso(${RV.reprog ? 3 : 2})">${RV.reprog ? "Confirmar cambio" : `Continuar al pago →`}</button>`;
+  }
+
+  if (n === 2) {
+    $("#rvBody").innerHTML = `${resumen}
+      <div class="pp-pay"><span>Total a pagar</span><b>${bs(monto)}</b></div>
+      <div class="pp-paytabs"><button class="${RV.metodo === "qr" ? "on" : ""}" onclick="RV.metodo='qr';payTab(this,'qr')">QR Simple</button><button class="${RV.metodo === "card" ? "on" : ""}" onclick="RV.metodo='card';payTab(this,'card')">Tarjeta</button></div>
+      <div id="payBody"></div>
+      <p class="pp-muted small">Su horario queda separado 15 minutos mientras paga. La cita se confirma al registrarse el pago y la factura llega a ${P.mail}.</p>`;
+    payTab($(".pp-paytabs button.on"), RV.metodo);
+    $("#rvFoot").innerHTML = `<button class="btn btn-outline" onclick="rvPaso(1)">← Atrás</button>
+      <button class="btn btn-primary" onclick="rvPaso(3)">Ya pagué · confirmar reserva</button>`;
+  }
+
+  if (n === 3) {
+    $("#rvBody").innerHTML = `<div class="pp-rv-ok"><div class="pp-rv-check">✓</div>
+        <h3>${RV.reprog ? "Cita reprogramada" : "¡Cita reservada y pagada!"}</h3>
+        <p class="pp-muted">${RV.reprog ? "Le enviamos el nuevo horario por SMS." : `Pago de ${bs(monto)} registrado · factura enviada a ${P.mail}. Le enviamos la confirmación por SMS.`}</p></div>
+      ${resumen}`;
+    $("#rvFoot").innerHTML = `<button class="btn btn-outline" onclick="closeSheet();go('citas')">Ver mis citas</button><button class="btn btn-primary" onclick="closeSheet()">Listo</button>`;
+  }
+}
 function checkin() {
   sheet("Check-in de su cita", `<p>Confirme sus datos para avisar a Recepción que llegará. Así no tendrá que hacer fila.</p>
     <div class="pp-kv"><span>Celular</span><div>${P.tel}</div></div><div class="pp-kv"><span>Tipo de paciente</span><div>${P.seguro}</div></div><div class="pp-kv"><span>Alergias</span><div>${P.alergias.join(", ")}</div></div>
