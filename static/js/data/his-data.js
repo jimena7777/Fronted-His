@@ -32,6 +32,7 @@ const ICONS = {
   reportes:  '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M6.5 14H9l2-5 3 8 2-4h1.5"/>',
   catalogos: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/><path d="M12 6.5v6M9 9.5h6"/>',
   seguridad: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v6M9 11h6"/>',
+  modulos:   '<rect x="3" y="3" width="7.5" height="7.5" rx="1.6"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.6"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.6"/><path d="M17.25 3v7.5M13.5 6.75H21"/>',
   ajustes:   '<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><path d="M12 9.5v5M9.5 12h5"/>',
   portal:    '<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/><path d="M12 14s-3-1.8-3-3.9A1.6 1.6 0 0 1 12 9.2a1.6 1.6 0 0 1 3 .9c0 2.1-3 3.9-3 3.9z"/>',
   emergencia:'<path d="M2 17V8a1 1 0 0 1 1-1h11v10"/><path d="M14 10h4l3 4v3h-2"/><circle cx="7" cy="17.5" r="2"/><circle cx="17" cy="17.5" r="2"/><path d="M9 17.5h6M8 9.5v4M6 11.5h4"/>',
@@ -149,6 +150,12 @@ const APPS = [
     menus:[
       { label:"Institución", items:[["Datos de la institución","custom:institucion"],["Sedes","list:sedes"],["Horarios de atención","list:horarios_sede"]] },
       { label:"Personalización", items:[["Listas desplegables","list:listas"],["Campos adicionales","list:campos"]] },
+    ]},
+  { key:"modulos", name:"Módulos", mod:"M1 · Administración", desc:"Instala módulos nuevos, gratuitos o de pago, y define qué puede hacer cada rol.", icon:"modulos", color:C.brand,
+    roles:["admin"],
+    menus:[
+      { label:"Módulos", items:[["Catálogo de módulos","custom:modulos"]] },
+      { label:"Roles", items:[["Roles y accesos","custom:roles_acc"]] },
     ]},
   { key:"portal", name:"Portal del Paciente", mod:"M1 · Portal", desc:"Acceso del paciente a su historial, resultados, recetas y pagos.", icon:"portal", color:C.sky,
     roles:["admin","recepcion"], href:"portal.html" },
