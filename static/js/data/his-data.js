@@ -159,17 +159,18 @@ const APPS = [
    Estados (Sección 5) → clase de color de la paleta
    --------------------------------------------------------- */
 const STATE_CLASS = {
-  // Primario: programado / en curso
-  "Agendada":"s-brand","Confirmada":"s-brand","Programado":"s-brand","Programada":"s-brand","Solicitada":"s-brand","Solicitado":"s-brand","En curso":"s-brand",
-  // Éxito
-  "Atendida":"s-ok","Pagada":"s-ok","Validada":"s-ok","Emitida":"s-ok","Informado":"s-ok","Con resultado":"s-ok","Cerrada":"s-ok","Activo":"s-ok","Activa":"s-ok","Completada":"s-ok","Abierta":"s-ok","Aprobado":"s-ok",
-  // Información
-  "En atención":"s-info","En proceso":"s-info","Muestra tomada":"s-info","Realizado":"s-info","En triaje":"s-info",
-  // Advertencia
+  // En atención activa (destacado verde pino con borde)
+  "En atención":"s-brand","En curso":"s-brand",
+  // Paso clínico intermedio (celeste suave: triaje / toma de muestra / proceso)
+  "En triaje":"s-info","En cola de triaje":"s-info","En proceso":"s-info","Muestra tomada":"s-info","Realizado":"s-info",
+  // Requiere acción o espera (ámbar suave)
   "Pendiente":"s-warn","Pendiente de envío":"s-warn","En espera":"s-warn","Borrador":"s-warn","Por revisar":"s-warn","Bloqueado":"s-warn",
-  // Peligro
+  // Completado / positivo (verde suave sin borde)
+  "Atendida":"s-ok","Pagada":"s-ok","Validada":"s-ok","Emitida":"s-ok","Informado":"s-ok","Con resultado":"s-ok","Cerrada":"s-ok","Activo":"s-ok","Activa":"s-ok","Completada":"s-ok","Abierta":"s-ok","Aprobado":"s-ok",
+  // Alerta / ausencia / rechazo (rojo suave)
   "No asistió":"s-bad","Observada":"s-bad","Rechazado":"s-bad","Prioritario":"s-bad","Fallido":"s-bad",
-  // Neutro
+  // Neutro: programado previo o cerrado/inactivo (sin ruido visual)
+  "Agendada":"s-gray","Confirmada":"s-gray","Programado":"s-gray","Programada":"s-gray","Solicitada":"s-gray","Solicitado":"s-gray",
   "Cancelada":"s-gray","Anulada":"s-gray","Anulado":"s-gray","Inactivo":"s-gray","Inactiva":"s-gray","Archivado":"s-gray","Exonerada":"s-gray","Cerrada caja":"s-gray",
 };
 
@@ -200,19 +201,20 @@ const DATA = {
           ["Juan Carlos Pérez Mamani","jcperez@correo.com","R. Salazar","03/12/2026","—","Pendiente"],
           ["Patricia Méndez Arce","pmendez@correo.com","Admin","10/05/2026","02/06/2026","Inactivo"]]},
 
-  llegadas: { title:"Pacientes del día", model:"Solicitud",
+  llegadas: { title:"Registro de admisiones", model:"Solicitud",
     cols:["Hora cita","Ingreso","Paciente","Solicitud","Profesional","Consultorio","Pago","Estado","Origen"], state:"Estado",
-    flow:["Agendada","En espera","En atención","Atendida"],
-    kanbanCols:["Agendada","Confirmada","En espera","En atención","Atendida","No asistió","Cancelada"],
+    listHide:["Ingreso","Pago"],
+    flow:["Agendada","En espera","En cola de triaje","En atención","Atendida"],
+    kanbanCols:["Agendada","Confirmada","En espera","En cola de triaje","En atención","Atendida","No asistió","Cancelada"],
     rows:[
       ["08:00","07:52","María Fernanda López Rojas","Consulta · Medicina general","Dra. Valeria Ríos","C-101","Pagada","Atendida","En línea"],
       ["08:30","08:21","Juan Carlos Pérez Mamani","Consulta · Cardiología","Dr. Marcelo Antezana","C-204","Pagada","En atención","Presencial"],
-      ["09:00","08:55","Ana Lucía Torres Quispe","Consulta · Ginecología","Dra. Silvia Paredes","C-108","Pagada","En espera","En línea"],
+      ["09:00","08:55","Ana Lucía Torres Quispe","Consulta · Ginecología","Dra. Silvia Paredes","C-108","Pagada","En cola de triaje","En línea"],
       ["09:00","09:02","Carlos Alberto Ruiz Vargas","Consulta · Cardiología","Dr. Marcelo Antezana","C-204","Pendiente","En espera","Presencial"],
-      ["09:30","—","Lucía Gómez Flores","Consulta · Pediatría","Dr. Andrés Villca","C-110","Pendiente","Confirmada","En línea"],
+      ["09:30","—","Lucía Gómez Flores","Consulta · Pediatría","Dr. Andrés Villca","C-110","Pagada","Confirmada","En línea"],
       ["10:00","—","Roberto Choque Condori","Laboratorio · Perfil lipídico","Laboratorio","LAB-1","Pendiente","Agendada","Presencial"],
       ["07:30","—","Patricia Méndez Arce","Consulta · Medicina general","Dra. Valeria Ríos","C-101","—","No asistió","Presencial"],
-      ["09:20","09:05","Jorge Quispe Lima","Consulta · Medicina general","Dr. Iván Quispe","C-103","Pagada","En espera","Presencial"],
+      ["09:20","09:05","Jorge Quispe Lima","Consulta · Medicina general","Dr. Iván Quispe","C-103","Pagada","En cola de triaje","Presencial"],
       ["10:30","—","Sofía Rojas Vaca","Teleconsulta · Cardiología","Dr. Marcelo Antezana","Virtual","Pagada","Confirmada","En línea"],
       ["08:40","—","Miguel Ángel Torrez Gil","Consulta · Pediatría","Dr. Andrés Villca","C-110","—","Cancelada","En línea"],
       ["08:10","08:02","Rosa Mamani Quispe","Consulta · Medicina general","Dr. Iván Quispe","C-103","Pagada","Atendida","Presencial"],
@@ -243,11 +245,10 @@ const DATA = {
     rows:[["Dr. Marcelo Antezana","31/12/2026 08:00","31/12/2026 12:00","Congreso","4","Bloqueado"],
           ["Todos · Sede Central","01/01/2027","01/01/2027","Feriado: Año Nuevo","0","Bloqueado"]]},
 
-  triaje: { title:"Triaje", model:"Triaje", noNew:true, /* se genera automáticamente al admitir en Recepción */
+  triaje: { title:"Triaje", model:"Triaje", noNew:true, /* solo pacientes del día en cola de triaje desde Recepción */
     cols:["Prioridad","Paciente","Edad","Ingreso","Espera","Profesional","Estado"], state:"Estado",
-    rows:[["Prioritario","Carlos Alberto Ruiz Vargas","61","09:02","18 min","Dr. Marcelo Antezana","En espera"],
-          ["Normal","Ana Lucía Torres Quispe","27","08:55","25 min","Dra. Silvia Paredes","En espera"],
-          ["Normal","Lucía Gómez Flores","8","09:24","—","Dr. Andrés Villca","En triaje"]]},
+    rows:[["Normal","Ana Lucía Torres Quispe","27","08:55","19 min","Dra. Silvia Paredes","En espera"],
+          ["Normal","Jorge Quispe Lima","41","09:05","9 min","Dr. Iván Quispe","En espera"]]},
   atenciones: { title:"Mis pacientes de hoy", model:"Atención",
     cols:["Hora","Paciente","Edad","Motivo","Triaje","Estado"], state:"Estado", flow:["Borrador","Cerrada"],
     rows:[["08:00","María Fernanda López Rojas","34","Control de presión","Completo","Cerrada"],

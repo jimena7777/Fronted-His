@@ -14,7 +14,7 @@ function controlPanel({ title, crumbs, newHref, search = true, views = null, cou
       <button class="btn btn-outline btn-back" onclick="goBack()" title="Atrás">${svg("chevl", 16, 2.2)} Atrás</button>
       ${crumbs ? `<div class="path">${crumbs}</div>` : ""}
     </div>
-    ${search ? `<div class="searchbar">${svg("search", 15)}<span class="facet" id="facet">Activos ✕</span><input id="q" placeholder="Buscar..." oninput="filterRows(this.value);this.parentNode.classList.toggle('has-q',!!this.value)"><button type="button" class="sb-clear" title="Limpiar búsqueda" aria-label="Limpiar búsqueda" onclick="const i=$('#q');i.value='';filterRows('');this.parentNode.classList.remove('has-q');i.focus()">✕</button></div>` : "<div></div>"}
+    ${search ? `<div class="searchbar">${svg("search", 15)}<input id="q" placeholder="Buscar..." oninput="filterRows(this.value);this.parentNode.classList.toggle('has-q',!!this.value)"><button type="button" class="sb-clear" title="Limpiar búsqueda" aria-label="Limpiar búsqueda" onclick="const i=$('#q');i.value='';filterRows('');this.parentNode.classList.remove('has-q');i.focus()">✕</button></div>` : "<div></div>"}
     <div class="ctrl-right">
       ${count !== null ? `<span class="pager">1-${count} / ${count} <button class="btn btn-sm btn-outline">‹</button><button class="btn btn-sm btn-outline">›</button></span>` : ""}
       ${views ? `<div class="views">${views.map(([ic, href, on]) => `<button class="${on ? "on" : ""}" onclick="location.hash='${href}'" title="${ic}">${svg(ic, 16)}</button>`).join("")}</div>` : ""}
@@ -26,10 +26,153 @@ function goBack() {
   if (history.length > 1 && document.referrer.includes(location.host)) history.back();
   else location.href = "escritorio.html";
 }
-function filterRows(q) {
+/* ---------- Select compacto con buscador (.ss) ---------- */
+function ssRender({ id, label, value = "", options, onChange }) {
+  const cur = options.find(o => o.value === value) || options[0];
+  const isVal = cur && cur.value !== "" && cur.value !== "Todos";
+  return `<div class="ss ${isVal ? "has-val" : ""}" id="${id}" data-val="${cur ? cur.value : ""}" data-cb="${onChange}">
+    <button type="button" class="ss-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="${label}" onclick="ssToggle(this)">
+      <span class="ss-lbl">${cur ? cur.label : label}</span>
+      <span class="ss-cnt">${cur && cur.count !== undefined ? cur.count : ""}</span>
+      <span class="ss-chev" aria-hidden="true"></span>
+    </button>
+    <div class="ss-pop hidden" role="listbox">
+      <div class="ss-search"><div class="ss-search-box">${svg("search", 14)}<input type="text" placeholder="Buscar ${label.toLowerCase()}..." autocomplete="off" oninput="ssFilter(this)" onkeydown="ssKey(event,this)"></div></div>
+      <div class="ss-opts">
+        ${options.map(o => `<button type="button" class="ss-opt ${o.value === (cur && cur.value) ? "on" : ""}" data-v="${o.value}" data-lbl="${o.label}" data-cnt="${o.count ?? ""}" onclick="ssPick(this)"><span>${o.label}</span>${o.count !== undefined ? `<small>${o.count}</small>` : ""}</button>`).join("")}
+        <div class="ss-empty hidden">Sin coincidencias</div>
+      </div>
+    </div>
+  </div>`;
+}
+function ssCloseAll(except = null) {
+  $$(".ss.open").forEach(el => {
+    if (el === except) return;
+    el.classList.remove("open");
+    $(".ss-pop", el)?.classList.add("hidden");
+    $(".ss-btn", el)?.setAttribute("aria-expanded", "false");
+  });
+}
+function ssToggle(btn) {
+  const ss = btn.closest(".ss");
+  const open = !ss.classList.contains("open");
+  ssCloseAll(ss);
+  ss.classList.toggle("open", open);
+  const pop = $(".ss-pop", ss);
+  pop.classList.toggle("hidden", !open);
+  btn.setAttribute("aria-expanded", open ? "true" : "false");
+  if (open) {
+    const inp = $(".ss-search input", ss);
+    inp.value = "";
+    ssFilter(inp);
+    inp.focus();
+  }
+}
+function ssFilter(inp) {
+  const n = x => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const q = n(inp.value.trim());
+  const box = inp.closest(".ss-pop");
+  let vis = 0;
+  $$(".ss-opt", box).forEach(o => {
+    const show = !q || n(o.dataset.lbl).includes(q);
+    o.classList.toggle("hidden", !show);
+    if (show) vis++;
+  });
+  $(".ss-empty", box)?.classList.toggle("hidden", vis > 0);
+}
+function ssPick(opt) {
+  const ss = opt.closest(".ss");
+  const val = opt.dataset.v;
+  ss.dataset.val = val;
+  $(".ss-lbl", ss).textContent = opt.dataset.lbl;
+  $(".ss-cnt", ss).textContent = opt.dataset.cnt;
+  ss.classList.toggle("has-val", val !== "" && val !== "Todos");
+  $$(".ss-opt", ss).forEach(o => o.classList.toggle("on", o === opt));
+  ssCloseAll();
+  const fn = window[ss.dataset.cb];
+  if (typeof fn === "function") fn(val);
+}
+function ssKey(e, inp) {
+  if (e.key === "Escape") { const b = $(".ss-btn", inp.closest(".ss")); ssCloseAll(); b?.focus(); }
+  else if (e.key === "Enter") { e.preventDefault(); const first = $(".ss-opt:not(.hidden)", inp.closest(".ss-pop")); if (first) ssPick(first); }
+}
+document.addEventListener("click", e => { if (!e.target.closest(".ss")) ssCloseAll(); });
+
+function filterRows() { applyListFilters(); }
+function applyListFilters() {
   const n = x => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); /* sin distinguir tildes */
-  q = n(q.trim());
-  $$("[data-row]").forEach(r => (r.style.display = n(r.textContent).includes(q) ? "" : "none"));
+  const q = n(($("#q")?.value || "").trim());
+  const fltE = $("#fltEstado"), fltO = $("#fltOrigen"), fltG = $("#fltGrupo");
+  const st = fltE ? (fltE.dataset.val ?? fltE.value ?? "") : ($(".list-tabs button.on")?.dataset.st || "");
+  const org = fltO ? (fltO.dataset.val ?? fltO.value ?? "") : "";
+  const grp = fltG ? (fltG.dataset.val ?? fltG.value ?? "") : "";
+  let vis = 0, total = 0;
+  $$("[data-row]").forEach(r => {
+    total++;
+    const okQ = !q || n(r.textContent).includes(q);
+    const okSt = !st || r.dataset.st === st;
+    const okOrg = !org || r.dataset.org === org;
+    const okGrp = !grp || r.dataset.grp === grp;
+    const show = okQ && okSt && okOrg && okGrp;
+    r.style.display = show ? "" : "none";
+    if (show) vis++;
+  });
+  const pg = $("#listPagerTxt");
+  if (pg) pg.textContent = `${vis ? `1-${vis}` : "0"} / ${total}`;
+  updateBulkBar();
+}
+function toggleAllRows(master) {
+  $$("tbody tr[data-row]").forEach(tr => {
+    if (tr.style.display === "none") return;
+    const cb = $(".row-chk", tr);
+    if (cb) { cb.checked = master.checked; tr.classList.toggle("sel", master.checked); }
+  });
+  updateBulkBar();
+}
+function toggleRowChk(cb) {
+  cb.closest("tr")?.classList.toggle("sel", cb.checked);
+  updateBulkBar();
+}
+function clearSelection() {
+  $$("tbody tr[data-row]").forEach(tr => {
+    const cb = $(".row-chk", tr);
+    if (cb) cb.checked = false;
+    tr.classList.remove("sel");
+  });
+  updateBulkBar();
+}
+function updateBulkBar() {
+  const rows = $$("tbody tr[data-row]");
+  const visChks = rows.filter(tr => tr.style.display !== "none").map(tr => $(".row-chk", tr)).filter(Boolean);
+  rows.filter(tr => tr.style.display === "none").forEach(tr => {
+    const cb = $(".row-chk", tr);
+    if (cb && cb.checked) { cb.checked = false; tr.classList.remove("sel"); }
+  });
+  const sel = visChks.filter(cb => cb.checked);
+  const all = $("#chkAll");
+  if (all) {
+    all.checked = visChks.length > 0 && sel.length === visChks.length;
+    all.indeterminate = sel.length > 0 && sel.length < visChks.length;
+  }
+  const bar = $("#bulkBar");
+  if (bar) {
+    bar.classList.toggle("hidden", sel.length === 0);
+    const cnt = $("#bulkCnt");
+    if (cnt) cnt.textContent = sel.length === 1 ? "1 seleccionado" : `${sel.length} seleccionados`;
+  }
+}
+function bulkAction(act) {
+  const n = $$("tbody tr[data-row] .row-chk:checked").length;
+  if (!n) return;
+  if (act === "export") {
+    toast(`Exportando ${n} registro${n > 1 ? "s" : ""} a CSV...`);
+    clearSelection();
+    return;
+  }
+  if (act === "archive") {
+    modal("Archivar registros", `<div class="alert alert-warn">${svg("alert", 16)} Se archivarán <b>${n} registro${n > 1 ? "s" : ""}</b>. No se eliminan y pueden reactivarse desde el historial.</div>`,
+      `<button class="btn btn-neutral" onclick="closeModal()">Cancelar</button><button class="btn btn-danger" onclick="closeModal();clearSelection();toast('${n} registro${n > 1 ? "s archivados" : " archivado"}')">Archivar</button>`);
+  }
 }
 function viewSwitch(ds, on) {
   const d = DATA[ds]; if (!d.kanbanCols) return null;
@@ -43,16 +186,45 @@ function viewList(ds) {
   const cell = (c, v) => (c === "Origen" ? origen(v, true) : BADGE_COLS.includes(c) ? badge(v) : v);
   const main = Math.max(0, d.cols.findIndex(c => ["Paciente", "Nombre", "Profesional", "Rol", "Sede", "Lista", "Campo", "Aseguradora", "Usuario", "Razón social"].includes(c)));
   const isPerson = c => ["Paciente", "Nombre", "Usuario"].includes(c);
-  const rows = d.rows.map((r, i) => `<tr data-row data-st="${d.state ? r[d.cols.indexOf(d.state)] : ""}" onclick="location.hash='${a}/form:${ds}:${i}'">
-      <td onclick="event.stopPropagation()"><input type="checkbox"></td>
-      ${r.map((v, j) => `<td>${j === main ? (isPerson(d.cols[j]) ? `<span class="who"><span class="av">${initials(v)}</span><b>${v}</b></span>` : `<b>${cell(d.cols[j], v)}</b>`) : cell(d.cols[j], v)}</td>`).join("")}</tr>`).join("");
   const si = d.cols.indexOf(d.state);
+  const oi = d.cols.indexOf("Origen");
+  const gi = d.group ? d.cols.indexOf(d.group) : -1;
+  const hide = new Set(d.listHide || []);
+  const visCols = d.cols.map((c, j) => [c, j]).filter(([c]) => !hide.has(c));
+  const rows = d.rows.map((r, i) => `<tr data-row data-st="${si >= 0 ? r[si] : ""}" data-org="${oi >= 0 ? r[oi] : ""}" data-grp="${gi >= 0 ? r[gi] : ""}" onclick="location.hash='${a}/form:${ds}:${i}'">
+      <td onclick="event.stopPropagation()"><input type="checkbox" class="row-chk" aria-label="Seleccionar fila" onchange="toggleRowChk(this)"></td>
+      ${visCols.map(([c, j]) => `<td>${j === main ? (isPerson(c) ? `<span class="who"><span class="av">${initials(r[j])}</span><b>${r[j]}</b></span>` : `<b>${cell(c, r[j])}</b>`) : cell(c, r[j])}</td>`).join("")}</tr>`).join("");
   const states = si < 0 ? [] : [...new Set(d.rows.map(r => r[si]))];
-  const tabs = states.length > 1 ? `<div class="rec-tabs list-tabs"><button class="on" onclick="stateTab(this,'')">Todos <span>${d.rows.length}</span></button>${states.map(st =>
-      `<button onclick="stateTab(this,'${st}')">${st} <span>${d.rows.filter(r => r[si] === st).length}</span></button>`).join("")}${d.noNew ? "" : btnNuevo(`#${a}/form:${ds}:new`)}</div>` : "";
-  $("#view").innerHTML = controlPanel({ title: d.title, newHref: d.noNew ? null : `#${a}/form:${ds}:new`, newInTabs: !!tabs, views: viewSwitch(ds, "list") }) + `
-    <div class="content">${tabs}<div class="tbl-bar"><span class="pager" title="Paginación de la tabla">1-${d.rows.length} / ${d.rows.length} <button class="btn btn-sm btn-outline" title="Página anterior">‹</button><button class="btn btn-sm btn-outline" title="Página siguiente">›</button></span></div><div class="card" style="overflow:auto">
-      <table class="list"><thead><tr><th style="width:30px"><input type="checkbox"></th>${d.cols.map(c => `<th>${c}</th>`).join("")}</tr></thead>
+  const origenes = oi < 0 ? [] : [...new Set(d.rows.map(r => r[oi]))];
+  const grupos = gi < 0 ? [] : [...new Set(d.rows.map(r => r[gi]))];
+  const useSelectFilters = ["llegadas", "pacientes", "portal_accesos"].includes(ds);
+  let filterBar = "";
+  if (useSelectFilters) {
+    const estSel = states.length > 1
+      ? ssRender({ id: "fltEstado", label: "Estado", value: "", onChange: "applyListFilters",
+          options: [{ value: "", label: "Todos los estados", count: d.rows.length }, ...states.map(st => ({ value: st, label: st, count: d.rows.filter(r => r[si] === st).length }))] })
+      : "";
+    const orgSel = origenes.length > 1
+      ? ssRender({ id: "fltOrigen", label: "Origen", value: "", onChange: "applyListFilters",
+          options: [{ value: "", label: "Todos los orígenes", count: d.rows.length }, ...origenes.map(o => ({ value: o, label: (ORIGEN[o] && ORIGEN[o].txt) || o, count: d.rows.filter(r => r[oi] === o).length }))] })
+      : "";
+    const grpAll = { "Sede": "Todas las sedes", "Categoría": "Todas las categorías" }[d.group] || `Todos (${d.group})`;
+    const grpSel = grupos.length > 1
+      ? ssRender({ id: "fltGrupo", label: d.group, value: "", onChange: "applyListFilters",
+          options: [{ value: "", label: grpAll, count: d.rows.length }, ...grupos.map(g => ({ value: g, label: g, count: d.rows.filter(r => r[gi] === g).length }))] })
+      : "";
+    if (estSel || orgSel || grpSel) {
+      filterBar = `<div class="flt-bar"><div class="flt-sel">${estSel}${orgSel}${grpSel}</div><div class="flt-act">${d.noNew ? "" : btnNuevo(`#${a}/form:${ds}:new`)}</div></div>`;
+    }
+  } else if (states.length > 1) {
+    filterBar = `<div class="rec-tabs list-tabs"><button class="on" data-st="" onclick="stateTab(this,'')">Todos <span>${d.rows.length}</span></button>${states.map(st =>
+      `<button data-st="${st}" onclick="stateTab(this,'${st}')">${st} <span>${d.rows.filter(r => r[si] === st).length}</span></button>`).join("")}${d.noNew ? "" : btnNuevo(`#${a}/form:${ds}:new`)}</div>`;
+  }
+  $("#view").innerHTML = controlPanel({ title: d.title, newHref: d.noNew ? null : `#${a}/form:${ds}:new`, newInTabs: !!filterBar, views: viewSwitch(ds, "list") }) + `
+    <div class="content">${filterBar}<div class="tbl-bar">
+      <div class="bulk-bar hidden" id="bulkBar"><span class="bulk-cnt" id="bulkCnt">0 seleccionados</span><button type="button" class="btn btn-g" onclick="bulkAction('export')">Exportar</button><button type="button" class="btn btn-g" onclick="bulkAction('archive')">Archivar</button><button type="button" class="bulk-clear" onclick="clearSelection()">Limpiar</button></div>
+      <span class="pager" title="Paginación de la tabla"><span id="listPagerTxt">${d.rows.length ? `1-${d.rows.length}` : "0"} / ${d.rows.length}</span> <button class="btn btn-sm btn-outline" title="Página anterior">‹</button><button class="btn btn-sm btn-outline" title="Página siguiente">›</button></span></div><div class="card" style="overflow:auto">
+      <table class="list"><thead><tr><th style="width:34px"><input type="checkbox" id="chkAll" title="Seleccionar todos los visibles" aria-label="Seleccionar todos" onchange="toggleAllRows(this)"></th>${visCols.map(([c]) => `<th>${c}</th>`).join("")}</tr></thead>
       <tbody>${rows}</tbody></table></div>
       <p class="muted small" style="margin-top:10px">Los registros no se eliminan: se archivan y pueden reactivarse. Toda acción queda en la bitácora.</p>
     </div>`;
@@ -60,7 +232,7 @@ function viewList(ds) {
 
 function stateTab(btn, st) {
   btn.parentNode.querySelectorAll("button").forEach(b => b.classList.toggle("on", b === btn));
-  $$("tr[data-row]").forEach(tr => tr.style.display = !st || tr.dataset.st === st ? "" : "none");
+  applyListFilters();
 }
 
 /* ---------- Vista kanban ---------- */

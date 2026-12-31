@@ -26,6 +26,7 @@
 .modal header{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
 .modal header h3{margin:0;font-size:16px}
 .modal .body{padding:6px 18px 16px}
+.modal .body .log:last-child{border-bottom:0}
 .modal footer{padding:12px 18px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px}
 .cmd input{border:0;border-bottom:1px solid var(--line);border-radius:12px 12px 0 0;padding:16px 18px;font-size:16px;outline:0}
 .cmd .res{max-height:360px;overflow:auto;padding:6px}

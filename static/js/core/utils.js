@@ -41,8 +41,8 @@ function modal(title, body, actions = "") {
   closeModal();
   const m = document.createElement("div");
   m.className = "modal-bg"; m.id = "modal";
-  m.innerHTML = `<div class="modal"><header><h3>${title}</h3><button class="icon-btn" style="color:var(--muted)" onclick="closeModal()">✕</button></header>
-    <div class="body">${body}</div><footer>${actions || '<button class="btn btn-neutral" onclick="closeModal()">Cerrar</button>'}</footer></div>`;
+  m.innerHTML = `<div class="modal"><header><h3>${title}</h3><button type="button" class="icon-btn" style="color:var(--muted)" title="Cerrar" aria-label="Cerrar" onclick="closeModal()">✕</button></header>
+    <div class="body">${body}</div>${actions ? `<footer>${actions}</footer>` : ""}</div>`;
   m.addEventListener("click", e => { if (e.target === m) closeModal(); });
   document.body.appendChild(m);
 }

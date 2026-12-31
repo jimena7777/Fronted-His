@@ -234,17 +234,22 @@ input.bad{border-color:var(--bad) !important;background:var(--bad-bg) !important
 .rec .rec-find input:focus,.rec .rec-sel select:focus{outline:none;border-color:var(--brand) !important;box-shadow:0 0 0 3px var(--brand-soft) !important}
 .rec-bar{align-items:center}
 
-/* Botones de acción de Pacientes del día: cada uno con su color */
-.rec-tbl .act{min-width:112px;height:32px;padding:0 12px;border:0 !important;border-radius:8px;color:#fff !important;font-weight:700;font-size:12.5px;justify-content:center;opacity:1 !important;box-shadow:0 1px 2px rgba(15,23,42,.12);transition:filter .15s,transform .15s,box-shadow .15s}
-.rec-tbl .act:hover{filter:brightness(1.1);transform:translateY(-1px);box-shadow:0 4px 10px rgba(15,23,42,.18)}
-.rec-tbl .act-admitir{background:var(--brand) !important}
-.rec-tbl .act-caja{background:#d97706 !important}
-.rec-tbl .act-llamar{background:#2563eb !important}
-.rec-tbl .act-ver{background:#0d9488 !important}
-.rec-tbl .act-comp{background:#7c3aed !important}
-.rec-tbl .act-reprog{background:#64748b !important}
-.rec-tbl tr.dim .act{opacity:1 !important}
-.rec-tbl .act{min-width:96px;padding:0 10px;font-size:12px}
+/* Botones de acción de Pacientes del día: jerarquía sobria en paleta institucional */
+.rec-tbl .act{min-width:112px;height:32px;padding:0 12px;border-radius:8px;font-weight:600;font-size:12.5px;justify-content:center;opacity:1 !important;transition:background .15s,color .15s,border-color .15s,box-shadow .15s}
+.rec-tbl .act-admitir{background:var(--brand) !important;border:1.5px solid var(--brand) !important;color:#fff !important;font-weight:700;box-shadow:0 1px 2px rgba(15,23,42,.12)}
+.rec-tbl .act-admitir:hover{background:var(--brand-hover) !important;border-color:var(--brand-hover) !important;box-shadow:0 4px 10px color-mix(in srgb,var(--brand) 28%,transparent)}
+.rec-tbl .act-triaje{background:#f0f9ff !important;border:1.5px solid #7dd3fc !important;color:#0369a1 !important}
+.rec-tbl .act-triaje:hover{background:#0284c7 !important;border-color:#0284c7 !important;color:#fff !important}
+.rec-tbl .act-caja{background:#fffbeb !important;border:1.5px solid #f59e0b !important;color:#b45309 !important}
+.rec-tbl .act-caja:hover{background:#d97706 !important;border-color:#d97706 !important;color:#fff !important}
+.rec-tbl .act-reprog{background:#fff !important;border:1.5px solid #94a3b8 !important;color:#334155 !important}
+.rec-tbl .act-reprog:hover{background:#475569 !important;border-color:#475569 !important;color:#fff !important}
+.rec-tbl tr.dim td{opacity:1}
+.rec-tbl tr.dim td:not(:last-child){opacity:.58}
+.rec-tbl tbody tr:hover .rec-pac-name{color:var(--brand);text-decoration:underline}
+.pay-txt{font-size:12.5px;font-weight:600;white-space:nowrap}
+.pay-ok{color:#475569}
+.pay-warn{color:#b45309}
 
 /* Modal Admitir paciente */
 .adm-head{display:flex;align-items:center;gap:12px;margin-bottom:14px}

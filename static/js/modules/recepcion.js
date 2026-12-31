@@ -10,62 +10,104 @@ Object.assign(CUSTOM, {
     const d = DATA.llegadas, si = d.cols.indexOf("Estado");
     const CI = ["6254871 LP", "4789563 LP", "8521473 CB", "3698521 SC", "9632587 LP", "5874123 OR", "7412589 LP", "6633120 LP", "8120456 SC", "9011234 LP", "4471209 LP"];
     const rows = d.rows.map((r, i) => ({ r, ci: CI[i] })).sort((x, y) => x.r[0].localeCompare(y.r[0]));
-    const grp = { "Por admitir": ["Agendada", "Confirmada"], "En espera": ["En espera"], "En atención": ["En atención"], "Atendidos": ["Atendida"], "No asistió": ["No asistió"], "Canceladas": ["Cancelada"] };
-    const oi = d.cols.indexOf("Origen");
-    const flt = window._recF || "Todos", fo = window._recO || "Todos";
-    const byO = list => fo === "Todos" ? list : list.filter(x => x.r[oi] === fo);
-    const vis = byO(flt === "Todos" ? rows : rows.filter(x => grp[flt].includes(x.r[si])));
-    const espera = r => { if (r[1] === "—" || !["En espera"].includes(r[si])) return "—"; const [h, m] = r[1].split(":").map(Number); return Math.max(0, (9 * 60 + 14) - (h * 60 + m)) + " min"; };
+    const orden = ["Agendada", "Confirmada", "En espera", "En cola de triaje", "En atención", "Atendida", "No asistió", "Cancelada"];
+    const estados = [...new Set([...orden.filter(e => rows.some(x => x.r[si] === e)), ...rows.map(x => x.r[si])])];
+    const flt = window._recF && estados.includes(window._recF) ? window._recF : "Todos";
+    const vis = flt === "Todos" ? rows : rows.filter(x => x.r[si] === flt);
+    const espera = r => { if (r[1] === "—" || !["En espera", "En cola de triaje", "En triaje"].includes(r[si])) return "—"; const [h, m] = r[1].split(":").map(Number); return Math.max(0, (9 * 60 + 14) - (h * 60 + m)) + " min"; };
+    const pagoTxt = v => v === "Pagada" ? `<span class="pay-txt pay-ok">Pagada</span>`
+      : v === "Pendiente" ? `<span class="pay-txt pay-warn">Pendiente</span>`
+      : v === "Exonerada" ? `<span class="pay-txt muted">Exonerada</span>`
+      : `<span class="muted">—</span>`;
     const accion = (r) => ({
-      "Agendada": ["Admitir", "act act-admitir"], "Confirmada": ["Admitir", "act act-admitir"],
-      "En espera": r[6] === "Pendiente" ? ["Enviar a caja", "act act-caja"] : ["Llamar", "act act-llamar"],
-      "En atención": ["Ver", "act act-ver"], "Atendida": ["Comprobante", "act act-comp"], "No asistió": ["Reprogramar", "act act-reprog"], "Cancelada": ["Reprogramar", "act act-reprog"] }[r[si]]);
+      "Agendada": ["Admitir", "act act-admitir", "admitir"],
+      "Confirmada": ["Admitir", "act act-admitir", "admitir"],
+      "En espera": r[6] === "Pendiente" ? ["Enviar a caja", "act act-caja", "caja"] : null,
+      "No asistió": ["Reprogramar", "act act-reprog", "reprog"],
+      "Cancelada": ["Reprogramar", "act act-reprog", "reprog"],
+    }[r[si]] || null);
+    const estOpts = ["Todos", ...estados].map(k => ({
+      value: k, label: k === "Todos" ? "Todos los estados" : k,
+      count: (k === "Todos" ? rows : rows.filter(x => x.r[si] === k)).length,
+    }));
     $("#view").innerHTML = controlPanel({ title: "Pacientes del día",
         views: [["list", "recepcion/custom:recepcion_dia", true], ["kanban", "recepcion/kanban:llegadas", false]] }) + `
       <div class="content rec">
-        <div class="rec-bar">
-          <form class="rec-find" onsubmit="event.preventDefault();recDesdeBusqueda(this.q.value)">
-            <input name="q" placeholder="CI o nombre del paciente" autofocus>
-            <button class="btn btn-primary btn-new">${svg("plus", 16, 2.4)} Nueva atención</button>
-          </form>
-          <div class="rec-sel">
-            <label><span>Estado</span><select onchange="window._recF=this.value;CUSTOM.recepcion_dia()">${["Todos", ...Object.keys(grp)].map(k => {
-              const c = byO(k === "Todos" ? rows : rows.filter(x => grp[k].includes(x.r[si]))).length;
-              return `<option value="${k}" ${k === flt ? "selected" : ""}>${k === "Todos" ? "Todos los estados" : k} (${c})</option>`; }).join("")}</select></label>
-            <label><span>Origen</span><select onchange="window._recO=this.value;CUSTOM.recepcion_dia()">${["Todos", ...Object.keys(ORIGEN)].map(k => {
-              const base = flt === "Todos" ? rows : rows.filter(x => grp[flt].includes(x.r[si]));
-              const c = k === "Todos" ? base.length : base.filter(x => x.r[oi] === k).length;
-              return `<option value="${k}" ${k === fo ? "selected" : ""}>${k === "Todos" ? "Todos los orígenes" : ORIGEN[k].txt} (${c})</option>`; }).join("")}</select></label>
+        <div class="flt-bar">
+          <div class="flt-sel">
+            ${ssRender({ id: "recFltEstado", label: "Estado", value: flt, options: estOpts, onChange: "recSetEstado" })}
           </div>
+          <form class="flt-act" onsubmit="event.preventDefault();recDesdeBusqueda(this.q.value)">
+            <input name="q" placeholder="CI o nombre del paciente">
+            <button class="btn btn-primary btn-new">${svg("plus", 16, 2.4)}<span>Nueva atención</span></button>
+          </form>
         </div>
+        <div class="tbl-bar"><span class="pager" title="Paginación de la tabla"><span id="listPagerTxt">${vis.length ? `1-${vis.length}` : "0"} / ${vis.length}</span> <button class="btn btn-sm btn-outline" title="Página anterior">‹</button><button class="btn btn-sm btn-outline" title="Página siguiente">›</button></span></div>
         <div class="card" style="overflow:auto"><table class="list rec-tbl">
-          <thead><tr><th style="width:64px">Hora</th><th>Paciente</th><th>Atención</th><th>Profesional</th><th style="width:84px">Ingreso</th><th style="width:86px">Pago</th><th style="width:104px">Estado</th><th style="width:112px"></th></tr></thead>
-          <tbody>${vis.map(({ r, ci }) => { const [lbl, cls] = accion(r); return `<tr class="${["No asistió", "Cancelada"].includes(r[si]) ? "dim" : ""}">
+          <thead><tr><th style="width:64px">Hora</th><th>Paciente</th><th>Atención</th><th>Profesional</th><th style="width:92px">Ingreso</th><th style="width:92px">Pago</th><th style="width:136px">Estado</th><th style="width:126px"></th></tr></thead>
+          <tbody>${vis.map(({ r, ci }) => {
+            const idx = d.rows.indexOf(r);
+            const act = accion(r);
+            const actHtml = act
+              ? `<button class="btn btn-sm ${act[1]}" onclick="event.stopPropagation();${act[2] === "admitir" ? `recAdmitir(${idx},'${ci}')` : act[2] === "caja" ? `recEnviarCaja(${idx})` : `recReprogramar(${idx})`}">${act[0]}</button>`
+              : `<span class="muted">—</span>`;
+            return `<tr data-row class="${["No asistió", "Cancelada"].includes(r[si]) ? "dim" : ""}" onclick="recVerDetalle(${idx},'${ci}')">
             <td class="mono">${r[0]}</td>
-            <td><b>${r[2]}</b><div class="muted small">CI ${ci}</div></td>
+            <td><b class="rec-pac-name">${r[2]}</b><div class="muted small">CI ${ci}</div></td>
             <td>${r[3]}</td>
             <td>${r[4]}<div class="muted small">${r[5]}</div></td>
             <td class="mono">${r[1]}${espera(r) !== "—" ? `<div class="small ${parseInt(espera(r)) > 15 ? "late" : "muted"}">espera ${espera(r)}</div>` : ""}</td>
-            <td>${r[6] !== "—" ? badge(r[6]) : '<span class="muted">—</span>'}</td>
+            <td>${pagoTxt(r[6])}</td>
             <td>${badge(r[si])}</td>
-            <td style="text-align:right"><button class="btn btn-sm ${cls}" onclick="${lbl === "Admitir" ? `recAdmitir(${d.rows.indexOf(r)}, '${ci}')` : `llegada('${r[2]}','${r[si]}','${r[6]}')`}">${lbl}</button></td></tr>`; }).join("") || `<tr><td colspan="8" class="muted" style="padding:28px;text-align:center">No hay pacientes en este estado.</td></tr>`}</tbody>
+            <td style="text-align:right">${actHtml}</td></tr>`;
+          }).join("") || `<tr><td colspan="8" class="muted" style="padding:28px;text-align:center">No hay pacientes en este estado.</td></tr>`}</tbody>
         </table></div>
       </div>`;
   },
 });
+
+function recSetEstado(v) { window._recF = v; CUSTOM.recepcion_dia(); }
 
 function recDesdeBusqueda(q) {
   q = (q || "").trim().toLowerCase();
   const p = q && DATA.pacientes.rows.find(r => (r[0] + r[1] + r[2]).toLowerCase().includes(q));
   recNueva(p ? p[0] : null);
 }
-function llegada(p, estado, pago) {
-  const next = { "Agendada": "Admitir", "Confirmada": "Admitir", "En espera": "Enviar a triaje", "En atención": "Ver atención", "Atendida": "Ver comprobante", "No asistió": "Reprogramar" }[estado];
-  modal(p, `<p>Estado actual: ${badge(estado)} &nbsp; Pago: ${pago !== "—" ? badge(pago) : "—"}</p>
-    ${pago === "Pendiente" ? `<div class="alert alert-warn">${svg("alert", 16)} Tiene cobros pendientes en caja.</div>` : ""}`,
+function recVerDetalle(i, ci) {
+  const r = DATA.llegadas.rows[i]; if (!r) return;
+  const fila = (k, v) => `<div class="adm-row"><span>${k}</span><b>${v}</b></div>`;
+  const tieneComp = r[6] === "Pagada" || r[7] === "Atendida";
+  modal("Detalle de la atención", `
+    <div class="adm-head"><span class="adm-av">${initials(r[2])}</span><div><b>${r[2]}</b><div class="muted small">CI ${ci}</div></div>${badge(r[7])}</div>
+    <div class="adm-box">
+      ${fila("Hora de cita", r[0])}${fila("Hora de ingreso", r[1])}${fila("Atención", r[3])}${fila("Profesional", `${r[4]} · ${r[5]}`)}${fila("Origen", origen(r[8], false))}${fila("Pago", r[6] !== "—" ? badge(r[6]) : "—")}
+    </div>`,
+    tieneComp ? `<button class="btn btn-g" onclick="closeModal();toast('Mostrando comprobante de ${r[2]}')">${svg("print", 14)} Ver comprobante</button>` : "");
+}
+function recAgregarATriaje(r, prio = false) {
+  const pac = DATA.pacientes.rows.find(p => p[1] === r[2]);
+  const edad = pac ? pac[3] : "—";
+  const ing = r[1] === "—" ? "09:14" : r[1];
+  const [h, m] = ing.split(":").map(Number);
+  const esp = isFinite(h) ? Math.max(0, (9 * 60 + 14) - (h * 60 + m)) + " min" : "0 min";
+  if (!DATA.triaje.rows.some(t => t[1] === r[2])) {
+    DATA.triaje.rows.push([prio ? "Prioritario" : "Normal", r[2], edad, ing, esp, r[4], "En espera"]);
+  }
+}
+const recRequiereTriaje = r => r[3].startsWith("Consulta") && r[5] !== "Virtual";
+function recEnviarCaja(i) {
+  const r = DATA.llegadas.rows[i]; if (!r) return;
+  modal("Enviar a caja", `<p><b>${r[2]}</b> · ${r[3]}</p>
+    <div class="alert alert-warn">${svg("alert", 16)} Esta atención tiene pago pendiente. Al enviarlo a caja quedará habilitado para cobro.</div>`,
     `<button class="btn btn-neutral" onclick="closeModal()">Cancelar</button>
-     ${pago === "Pendiente" ? `<button class="btn btn-warn" onclick="closeModal();toast('Enviado a caja')">Enviar a caja</button>` : ""}
-     <button class="btn btn-primary" onclick="closeModal();toast('${next}: hecho')">${next}</button>`);
+     <button class="btn btn-warn" onclick="closeModal();toast('${r[2]} enviado a caja')">Confirmar envío a caja</button>`);
+}
+function recReprogramar(i) {
+  const r = DATA.llegadas.rows[i]; if (!r) return;
+  modal("Reprogramar cita", `<p><b>${r[2]}</b> · Estado actual: ${badge(r[7])}</p>
+    <p class="muted small">Se abrirá la agenda para asignar una nueva fecha y hora con ${r[4]}.</p>`,
+    `<button class="btn btn-neutral" onclick="closeModal()">Cancelar</button>
+     <button class="btn btn-primary" onclick="closeModal();location.hash='agenda/custom:agenda_cal';toast('Seleccione el nuevo horario en Agenda')">Ir a Agenda</button>`);
 }
 
 /* =========================================================
@@ -383,8 +425,14 @@ function recCobrar() {
   REC.turno.tomadas.push(REC.ficha);
   const cita = DATA.llegadas.rows.find(r => r[2] === REC.pac[1] && ["Agendada", "Confirmada"].includes(r[7]));
   REC.origen = cita ? cita[8] : "Presencial";
-  if (cita) { cita[1] = REC.n.hora; cita[7] = "En espera"; cita[6] = recMontos().paga ? "Pagada" : "Exonerada"; }
-  else DATA.llegadas.rows.push([horaFicha(REC.turno, REC.ficha), REC.n.hora, REC.pac[1], recServ().replace("Consulta ", "Consulta · ").replace("medicina", "Medicina"), REC.turno.med, REC.turno.cons, recMontos().paga ? "Pagada" : "Exonerada", "En espera", "Presencial"]);
+  const esConsultaPres = areaDe(REC.turno) === "consulta";
+  const estadoFinal = esConsultaPres ? "En cola de triaje" : "En espera";
+  if (cita) { cita[1] = REC.n.hora; cita[7] = estadoFinal; cita[6] = recMontos().paga ? "Pagada" : "Exonerada"; if (esConsultaPres) recAgregarATriaje(cita, REC.prioridad); }
+  else {
+    const nueva = [horaFicha(REC.turno, REC.ficha), REC.n.hora, REC.pac[1], recServ().replace("Consulta ", "Consulta · ").replace("medicina", "Medicina"), REC.turno.med, REC.turno.cons, recMontos().paga ? "Pagada" : "Exonerada", estadoFinal, "Presencial"];
+    DATA.llegadas.rows.push(nueva);
+    if (esConsultaPres) recAgregarATriaje(nueva, REC.prioridad);
+  }
   recGo(4);
 }
 
@@ -457,6 +505,7 @@ CUSTOM.recepcion_turnos = function () {
 function recAdmitir(i, ci) {
   const d = DATA.llegadas, r = d.rows[i]; if (!r) return;
   const pend = r[6] === "Pendiente";
+  const aTriaje = !pend && recRequiereTriaje(r);
   const fila = (k, v) => `<div class="adm-row"><span>${k}</span><b>${v}</b></div>`;
   modal("Admitir paciente", `
     <div class="adm-head"><span class="adm-av">${initials(r[2])}</span><div><b>${r[2]}</b><div class="muted small">CI ${ci}</div></div>${badge(r[7])}</div>
@@ -468,14 +517,19 @@ function recAdmitir(i, ci) {
     <label class="adm-chk"><input type="checkbox" class="adm-v"> Identidad verificada con el CI</label>
     <label class="adm-chk"><input type="checkbox" class="adm-v"> Teléfono y datos de contacto confirmados</label>
     ${pend ? `<div class="alert alert-warn" style="margin-top:12px">${svg("alert", 16)} La reserva tiene el pago pendiente. Al admitir, el paciente pasa a caja antes de la atención.</div>`
-           : `<div class="alert alert-info" style="margin-top:12px">${svg("alert", 16)} El pago ya está registrado. Al admitir, el paciente pasa directo a la sala de espera.</div>`}`,
+           : aTriaje ? `<div class="alert alert-info" style="margin-top:12px">${svg("alert", 16)} El pago ya está registrado. Al admitir, el paciente pasa automáticamente a la cola de triaje.</div>`
+                     : `<div class="alert alert-info" style="margin-top:12px">${svg("alert", 16)} El pago ya está registrado. Al admitir, el paciente queda en espera para su atención.</div>`}`,
     `<button class="btn btn-neutral" onclick="closeModal()">Cancelar</button>
-     <button class="btn btn-primary" onclick="recAdmitirOk(${i})">${pend ? "Admitir y enviar a caja" : "Confirmar ingreso"}</button>`);
+     <button class="btn btn-primary" onclick="recAdmitirOk(${i})">${pend ? "Admitir y enviar a caja" : aTriaje ? "Admitir y pasar a triaje" : "Confirmar ingreso"}</button>`);
 }
 function recAdmitirOk(i) {
   if ([...document.querySelectorAll(".adm-v")].some(x => !x.checked)) { toast("Complete la verificación en ventanilla"); return; }
   const r = DATA.llegadas.rows[i];
-  r[1] = "09:14"; r[7] = "En espera";
+  const pend = r[6] === "Pendiente";
+  const aTriaje = !pend && recRequiereTriaje(r);
+  r[1] = "09:14";
+  r[7] = aTriaje ? "En cola de triaje" : "En espera";
+  if (aTriaje) recAgregarATriaje(r);
   closeModal(); CUSTOM.recepcion_dia();
-  toast(r[6] === "Pendiente" ? `${r[2]} admitido · enviado a caja` : `${r[2]} admitido · en sala de espera`);
+  toast(pend ? `${r[2]} admitido · enviado a caja` : aTriaje ? `${r[2]} admitido · en cola de triaje` : `${r[2]} admitido · en espera`);
 }
