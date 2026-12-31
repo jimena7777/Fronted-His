@@ -21,6 +21,7 @@ const SEDES = ["Sede Central", "Sede Norte", "Sede Sur"];
 const ICONS = {
   pacientes: '<circle cx="9" cy="7" r="4"/><path d="M2 21v-1.5A5.5 5.5 0 0 1 7.5 14h3a5.5 5.5 0 0 1 5.5 5.5V21z"/><path d="M19 8v6M16 11h6"/>',
   persona: '<circle cx="12" cy="7.5" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/>',
+  portal_acceso: '<circle cx="9.5" cy="7" r="3.5"/><path d="M3 20v-1a5 5 0 0 1 5-5h2.5"/><rect x="13.5" y="14" width="7.5" height="6" rx="1.3"/><path d="M15.25 14v-2a2 2 0 0 1 4 0v2"/>',
   recepcion: '<path d="M5 21V8l7-5 7 5v13z"/><path d="M3 21h18"/><path d="M12 7.5v5M9.5 10h5"/><path d="M10 21v-4.5h4V21"/>',
   agenda:    '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 9h18"/><path d="M12 12v6M9 15h6"/>',
   hce:       '<rect x="5" y="3.5" width="14" height="18" rx="2"/><rect x="9" y="2" width="6" height="3" rx="1"/><path d="M7.5 13.5h2l1.5-3 2 6 1.5-3h2"/>',

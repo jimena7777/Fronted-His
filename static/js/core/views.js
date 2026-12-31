@@ -98,8 +98,9 @@ function viewForm(ds, id) {
   const fields = d.cols.map((c, i) => i === si || i === 0 || i === ti ? "" :
     fieldBox(c, isNew ? `<input placeholder="${c}">` : `<span class="fvv">${r[i]}</span>`, isNew)).join("");
   const isPac = ds === "pacientes";
+  const formIcon = isPac ? "persona" : ds === "portal_accesos" ? "portal_acceso" : "list";
 
-  $("#view").innerHTML = controlPanel({ title: `<span class="rec-code">${svg(isPac ? "persona" : "list", 18)}${isNew ? "Nuevo registro" : r[0]}</span>`, crumbs: `<a href="#${a}/list:${ds}">${d.title}</a>`, search: false,
+  $("#view").innerHTML = controlPanel({ title: isNew ? "" : `<span class="rec-code">${svg(formIcon, 18)}${r[0]}</span>`, crumbs: `<a href="#${a}/list:${ds}">${d.title}</a>`, search: false,
       count: null, extra: `<div class="form-acts">
           <button class="btn btn-g solid" onclick="toast('${d.model} guardado')">Guardar</button>
           <a class="btn btn-g" href="#${a}/list:${ds}">Descartar</a>
@@ -110,10 +111,11 @@ function viewForm(ds, id) {
     <div class="content">
       <div class="form-layout">
         <div class="sheet">
-          <div class="sheet-top">${isPac && !isNew ? `<div class="alert alert-bad">${svg("alert", 16)} <b>Alergias:</b>&nbsp;Penicilina · AINEs</div>` : "<span></span>"}${status}</div>
+          ${isPac && !isNew ? `<div class="sheet-top"><div class="alert alert-bad">${svg("alert", 16)} <b>Alergias:</b>&nbsp;Penicilina · AINEs</div></div>` : ""}
           <div class="rec-name">
-            <span class="rn-ic">${svg(isPac ? "persona" : "list", 22)}</span>
+            <span class="rn-ic">${svg(formIcon, 22)}</span>
             <div><div class="rn-lbl">${d.model}</div><h2>${title}</h2></div>
+            ${status}
           </div>
           <div class="fields">${fields}${isPac ? pacDatos(isNew) : ""}</div>
           ${formTabs(isPac ? pacTabs(isNew) : ds === "triaje" ? triajeTabs(r, isNew) : genTabs(d, isNew))}
