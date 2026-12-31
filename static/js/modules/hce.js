@@ -50,7 +50,7 @@ function vitales() {
   const vacios = rules.filter(([k]) => isNaN(v(k))).length;
   if (vacios === rules.length) { $("#alerts").innerHTML = `<div class="alert alert-info">${svg("alert", 16)} Paciente en espera: aún no tiene signos vitales registrados.</div>`; return; }
   if (vacios) out.push(`<div class="alert alert-info">${svg("alert", 16)} Faltan ${vacios} signo(s) por registrar.</div>`);
-  $("#alerts").innerHTML = out.join("") || `<div class="alert" style="background:var(--ok-bg);color:var(--ok)">Todos los valores dentro de rango.</div>`;
+  $("#alerts").innerHTML = out.join("") || `<div class="alert alert-ok">Todos los valores dentro de rango.</div>`;
 }
 
 Object.assign(CUSTOM, {
