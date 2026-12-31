@@ -237,7 +237,8 @@ table.list tbody tr[data-row]:hover td{background:#f8faf9}
 /* Sin franja verde gruesa arriba; alergias y estado en la misma fila */
 .form-layout .sheet,.form-layout .chatter{border-top:1.5px solid #c9d3dc !important}
 .sheet-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
-.sheet-top .alert{margin:0;padding:7px 12px;flex:0 1 auto}
+.sheet-top .alert{margin:0;padding:7px 12px 7px 36px;flex:0 1 auto}
+.sheet-top .alert::before{left:11px;top:8px}
 .sheet-top .statusbar{flex:none;margin-left:auto}
 
 /* Pestañas internas del formulario: barra destacada tipo segmento */
